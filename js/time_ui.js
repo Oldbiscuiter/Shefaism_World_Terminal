@@ -268,6 +268,8 @@ window.TimeTravelUI = (function () {
     if (!era) return;
     const dlg = (window.TIME_DIALOGUES && (era.kind === "she" ? TIME_DIALOGUES.she : TIME_DIALOGUES.human)[id]) || [];
     if (!dlg.length) return;
+    // 开始穿越：盖「光辉国出境」+「时代入境」两章（stage 0→1）
+    if (no && TimeTravel.enterVisa) TimeTravel.enterVisa(no);
     session = { era, dlg, step: 0, wrong: 0, visaNo: no || null };
     showStep();
   }
@@ -378,21 +380,25 @@ window.VisaPage = (function () {
     const bg = A["visa" + ((rec.no - 1) % 8)] || "";
     const no = "VIS-" + String(rec.no).padStart(3, "0");
     const eraTone = rec.kind === "she" ? "she-era" : "human-era"; // 时代章配色：佘历金绿 / 人历青灰
-    const done = !!rec.completed; // 该签证是否已完成副本（5.61）
-    // 未完成时4章；完成后5章：准允章→时代出境章，再加光辉国入境章
+    // 盖章阶段（5.62）：0=核准1章 1=+出境/时代入境共3章 2=+时代出境/光辉国入境共5章
+    let stage = rec.stage;
+    if (stage == null) stage = rec.completed ? 2 : 1; // 老存档兼容：按旧completed推断
+    const done = stage >= 2;
+    // ① 发签即盖：禄位兵总署·核准（方章）
     const stamps = [
-      `<div class="ev-stamp round home out"><b>光辉国出入境 · 出境</b><span>FLASH STATE · DEPARTURE</span><em>${rec.date}</em></div>`,
-      `<div class="ev-stamp round home check"><b>禄位兵总署 · 核准</b><span>SHE-DEFENDER HQ · GRANTED</span><em>${rec.officer}</em></div>`,
-      `<div class="ev-stamp square era in"><b>${rec.name} · 入境</b><span>ENTRY · ${rec.name}</span><em>${rec.years}</em></div>`
+      `<div class="ev-stamp square home check"><b>禄位兵总署 · 核准</b><span>SHE-DEFENDER HQ · GRANTED</span><em>${rec.officer}</em></div>`
     ];
-    if (done) {
-      // 停留准允已失效，由出境章取代；再补光辉国入境章 → 共5章
+    // ② 开始穿越：光辉国出境（圆）+ 时代入境（方）
+    if (stage >= 1) {
+      stamps.push(`<div class="ev-stamp round home out"><b>光辉国出入境 · 出境</b><span>FLASH STATE · DEPARTURE</span><em>${rec.enteredAt || rec.date}</em></div>`);
+      stamps.push(`<div class="ev-stamp square era in"><b>${rec.name} · 入境</b><span>ENTRY · ${rec.name}</span><em>${rec.years}</em></div>`);
+    }
+    // ③ 完成/退出：时代出境（方）+ 光辉国入境（圆）
+    if (stage >= 2) {
       stamps.push(`<div class="ev-stamp square era exit"><b>${rec.name} · 出境</b><span>DEPARTURE · ${rec.name}</span><em>${rec.completedAt || "已归档"}</em></div>`);
       stamps.push(`<div class="ev-stamp round home entry"><b>光辉国出入境 · 入境</b><span>FLASH STATE · ENTRY</span><em>${rec.completedAt || "已归档"}</em></div>`);
-    } else {
-      stamps.push(`<div class="ev-stamp square era permit"><b>${rec.name} 口岸 · 准允</b><span>${rec.name} PORT · PERMITTED</span><em>${no}</em></div>`);
     }
-    // 完成后锁定：不再有「直接进入」按钮，改为归档锁定提示
+    // 完成后锁定本页（时代卡片仍可重新签证占新页）
     const action = done
       ? `<div class="evisa-locked">🔒 本页面已归档锁定 · 不得再次进入<br><span class="en">ARCHIVED & LOCKED · re-entry requires a new visa</span></div>`
       : `<button class="evisa-enter" onclick="ShefaApp.closeModal();TimeTravelUI.beginDialogue('${rec.era}',${rec.no})" title="签证已核准，三值临时冻结，直接进入该时代">🚀 直接进入「${rec.name}」 / ENTER ERA</button>`;

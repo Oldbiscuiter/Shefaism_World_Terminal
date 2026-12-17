@@ -20,6 +20,13 @@
 
 
 
+
+## 5.62 修订内容（签证盖章分三阶段）
+- 用户纠正:章按时间线逐步盖——①发签盖禄位兵总署·核准(方章)1章;②开始穿越盖光辉国出境(圆)+具体时代入境(方)共3章;③完成/退出盖具体时代出境(方)+光辉国入境(圆)共5章。完成页锁定但时代卡片仍可重新签证占新页。
+- time_travel:grantVisa加stage=0;新增enterVisa(no) stage0→1;completeVisa stage→2(保留completed兼容)。
+- time_ui:beginDialogue调enterVisa;VisaPage.render按stage显示1/3/5章,形状按用户指定(核准/时代入境/时代出境=方,出境/入境=圆);老存档无stage按completed推断(true→5,false→3)。
+- 验证26项全过(三阶段/形状/锁定/老存档/重新签证占新页)、38模块0冲突。
+
 ## 5.61 修订内容（签证归档：5章+锁定）
 - 用户:完成关卡/被弹出后,显示该时代出境+光辉国入境两章(共5章),锁定该护照页,不能再直接进该时代。
 - time_travel.js加completeVisa(no)/getVisa(no):visaLog该编号打completed+completedAt(泛佘历日期)。

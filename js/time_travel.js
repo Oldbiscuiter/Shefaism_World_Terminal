@@ -106,7 +106,8 @@ window.TimeTravel = (function () {
     const officer = VISA_OFFICERS[(no - 1) % VISA_OFFICERS.length];
     const rec = {
       no, era: era.id, name: era.name, kind: era.kind, years: era.years,
-      date: sheDate(), officer: officer.cn, officerEn: officer.en
+      date: sheDate(), officer: officer.cn, officerEn: officer.en,
+      stage: 0 // 盖章阶段：0=已核准(1章) 1=已出境入境(3章) 2=已归档(5章)
     };
     p.visaLog.push(rec);
     p.visas = p.visaLog.length;
@@ -114,12 +115,21 @@ window.TimeTravel = (function () {
     return rec;
   }
 
-  // 签证归档：副本完成/被弹出后，给该编号签证打完成标记（5.61）
+  // 盖章阶段推进（5.62）：stage 0→1 开始穿越(盖出境+时代入境)；1→2 完成/退出(盖时代出境+光辉国入境)
+  function enterVisa(no) {
+    const p = loadProgress();
+    const rec = (p.visaLog || []).find(x => x.no === no);
+    if (rec && (rec.stage || 0) < 1) { rec.stage = 1; rec.enteredAt = sheDate(); saveProgress(p); }
+    return rec || null;
+  }
   function completeVisa(no) {
     const p = loadProgress();
-    p.visaLog = p.visaLog || [];
-    const rec = p.visaLog.find(x => x.no === no);
-    if (rec) { rec.completed = true; rec.completedAt = sheDate(); saveProgress(p); }
+    const rec = (p.visaLog || []).find(x => x.no === no);
+    if (rec) {
+      rec.stage = 2; rec.completed = true; // completed 保留兼容旧代码
+      if (!rec.enteredAt) rec.enteredAt = rec.date;
+      rec.completedAt = sheDate(); saveProgress(p);
+    }
     return rec || null;
   }
   function getVisa(no) {
@@ -129,5 +139,5 @@ window.TimeTravel = (function () {
 
   return { HUMAN_ERAS, SHE_ERAS, ALL_ERAS, accessLevel, canTravel,
     banRemaining, imposeBan, clearBanIfOver, loadProgress, saveProgress, boostForClears,
-    VISA_MAX, VISA_OFFICERS, visaCount, grantVisa, completeVisa, getVisa, BAN_KEY, PROGRESS_KEY };
+    VISA_MAX, VISA_OFFICERS, visaCount, grantVisa, enterVisa, completeVisa, getVisa, BAN_KEY, PROGRESS_KEY };
 })();
