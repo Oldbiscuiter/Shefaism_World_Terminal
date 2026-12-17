@@ -2113,6 +2113,8 @@ ${a.significance}
 
   // 600字世界观总序弹窗
   function showPreface() {
+    // 展示过一次即记住（5.54）：刷新后不再弹序，直接进终端/VPN首页
+    try { ProfileStore.set("shefaism31_preface_seen", "1"); } catch (e) {}
     showModal(
       "📜 《序 · 我们为何需要蛇光辉》",
       `<div style="font-size:13.8px; line-height:1.95; text-align:justify; max-height:60vh; overflow-y:auto; padding-right:8px;">
@@ -2429,11 +2431,13 @@ ${a.significance}
     if (window.VPN) VPN.injectButton();
     if (window.IdentityApp) {
       IdentityApp.applyAccessControl();
-      if (!ProfileStore.get("shefaism31_hide_preface")) {
-        showPreface(); // 序 → closePreface → 终端
+      const prefaceSeen = ProfileStore.get("shefaism31_preface_seen") || ProfileStore.get("shefaism31_hide_preface");
+      if (!prefaceSeen) {
+        showPreface(); // 首次访问：序 → closePreface → 终端
       } else if (!IdentityApp.getIdentity()) {
-        IdentityApp.openTerminal(); // 完全没有身份者需校准（访客已选则不再强制）
+        IdentityApp.openTerminal(); // 已看过序但无身份 → 直接进终端校准
       }
+      // 已看过序且有身份 → 什么都不做，直接落在当前界面（restoreView 恢复上次 tab/VPN）
     }
     // 刷新后恢复上次界面（序/终端已在处理中则不打断）
     restoreView();
