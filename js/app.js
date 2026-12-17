@@ -1143,6 +1143,8 @@ ${a.significance}
     }
     document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
     document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tabId));
+    // 记住当前 tab（5.49）：按身份命名空间隔离，刷新后恢复
+    try { ProfileStore.set("shefaism_current_tab", tabId); } catch (e) {}
     // 大楼/据点：切回主 tab 时同步子栏目高亮
     if (tabId === "tower") {
       markSubnav("tower-subnav", "tower");
@@ -2264,6 +2266,7 @@ ${a.significance}
   function closeModal() {
     const ov = document.getElementById("global-modal");
     if (ov) ov.classList.remove("open");
+    document.dispatchEvent(new Event("shefaism:modalclosed"));
   }
   // 全局浮层通知（成就解锁/事件反馈）；全项目统一调用 ShefaApp.toast()
   function toast(html, cls) {
@@ -2432,12 +2435,47 @@ ${a.significance}
         IdentityApp.openTerminal(); // 完全没有身份者需校准（访客已选则不再强制）
       }
     }
+    // 刷新后恢复上次界面（序/终端已在处理中则不打断）
+    restoreView();
+  }
+
+  // 刷新后恢复上次界面（5.49）：只恢复主站 tab + VPN 层，不恢复子栏目/弹窗/唱票进度
+  function restoreView() {
+    const RESTRICTED = ["v4", "v2", "v3", "time", "tower", "classified"];
+    const authed = !!(window.IdentityApp && IdentityApp.isAuthenticated());
+    // 主站 tab：切底层 panel 不影响上方序弹窗，关掉序后即为恢复的界面
+    try {
+      const tab = ProfileStore.get("shefaism_current_tab");
+      if (tab && tab !== "home" && !(RESTRICTED.indexOf(tab) >= 0 && !authed)) {
+        switchTab(tab);
+      }
+    } catch (e) {}
+    // VPN 层：已激活且上次处于打开状态 → 恢复显示（若身份终端/序弹窗开着，延后到关闭后）
+    if (window.VPN && VPN.isActivated()) {
+      let s = null;
+      try { s = JSON.parse(ProfileStore.get("shefaism_vpn_state") || "null"); } catch (e) {}
+      if (s && s.active) {
+        // 唱票中刷新 → 回退到投票页重开（进度无法跨刷新恢复）
+        if (s.election && s.election.stage === "count") {
+          s.election.stage = "vote";
+          try { ProfileStore.set("shefaism_vpn_state", JSON.stringify(s)); } catch (e) {}
+        }
+        const applyVpn = () => { document.body.classList.add("vpn-on"); VPN.render(); };
+        const modalOpen = document.getElementById("global-modal") && document.getElementById("global-modal").classList.contains("open");
+        if (modalOpen) {
+          // 序弹窗关闭后再显示 VPN 层
+          document.addEventListener("shefaism:modalclosed", applyVpn, { once: true });
+        } else {
+          applyVpn();
+        }
+      }
+    }
   }
 
   window.addEventListener("DOMContentLoaded", init);
 
   return {
-    switchTab, showModal, closeModal, toast, showPreface, closePreface, showConfiscatedList, copyText, renderHome,
+    switchTab, showModal, closeModal, toast, showPreface, closePreface, showConfiscatedList, copyText, renderHome, restoreView,
     openGalleryItem, selectLandmark, openMapLightbox, openScripture, toggleAutoScroll,
     openHistoryChapter, unlockClassified, openClassifiedDoc, closeClassifiedDoc,
     renderTower, openBio, closeBio, towerSection, classifiedSection, renderHeroes, openHero,

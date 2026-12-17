@@ -5,6 +5,13 @@
 
 
 
+
+## 5.49 修订内容（刷新后留在当前界面）
+- switchTab把tabId存入ProfileStore(shefaism_current_tab,按身份隔离);init末尾restoreView恢复主站tab(访客受限tab跳过、切底层panel不影响上方序弹窗)。
+- VPN层:已激活且上次active=true时恢复vpn-on显示并render;唱票中(stage=count)刷新回退vote页重开(进度无法跨刷新)。序弹窗开着时监听shefaism:modalclosed延后恢复,closeModal派发该事件。
+- 不恢复:子栏目/选中时代/弹窗/唱票进度(按用户确认只恢复主站tab+VPN界面)。
+- 验证:9项全过(tab存取/VPN恢复/唱票回退/访客拦截/弹窗延后)、38模块0冲突。
+
 ## 5.48 修订内容（老存档选举空白修复）
 - 用户截图:VPN投票页第二票「常委候选」整栏空白,左栏还是旧5党。
 - 根因:ensureElection只在factions为空时重建;老存档有旧5党factions但无council字段→不触发重建→常委候选空。
