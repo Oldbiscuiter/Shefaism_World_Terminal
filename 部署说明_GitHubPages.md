@@ -29,14 +29,14 @@
 
 **第 3 步（推送）** — 你明确说"推"之后，助手执行：
 ```
-git remote add origin https://github.com/davidwood4553-art/<仓库名>.git
+git remote add origin https://github.com/davidwood4553-art/Shefaism_World_Terminal.git
 git branch -M main
 git push -u origin main
 ```
 
 **第 4 步（开 Pages）** — 仓库 `Settings → Pages → Source` 选 `Deploy from a branch`，分支 `main`、目录 `/ (root)`，保存。等待 1-2 分钟生成网址：
 ```
-https://davidwood4553-art.github.io/<仓库名>/
+https://davidwood4553-art.github.io/Shefaism_World_Terminal/
 ```
 
 **第 5 步（可选·自定义域名 + 国内加速）** — 买域名 → 托管到 Cloudflare → CNAME 指向 `davidwood4553-art.github.io` 并开代理 → 在仓库 `Settings → Pages → Custom domain` 填域名。国内访问走 Cloudflare 代理会明显更稳。
