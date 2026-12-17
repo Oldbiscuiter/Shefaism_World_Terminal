@@ -7,6 +7,12 @@
 
 
 
+
+## 5.51 修订内容（佘党候选人姓名 + 首页饼图常委列表）
+- 佘党候选人：未通关时用资料库姓佘真人（HERO_SHE/LACKEYS）每局随机一位，不再显示占位「佘党候选人」；通关佘历后仍用玩家本人姓名。
+- VPN 首页国家标志左侧（vpnSeatsHTML）重构：无统计时不再 return 空，改为显示空饼图占位 + 常委列表（理学冬终身议长居首）；有统计时 conic-gradient 政党席位饼图 + 图例、常委列表补充 4 名当选者（理学冬+4=5 人）。
+- 验证：11 项全过（姓佘/每局随机/玩家姓名/无统计仅理学冬/有统计饼图+5 常委）、38 模块 0 冲突。
+
 ## 5.50 修订内容（常委候选空白真根因修复）
 - 真根因:electionCampaign/electionVote里ensureElection()返回的是整个存档s,但代码读s.elections顶层字段(e.factions/e.council/e.sheQual)——这些字段根本不存在→factions回退旧FACTIONS(5党)、council=[]→常委候选空白、无法投票。5.48只修了ensureElection重建逻辑,没修这个字段读取错误,所以bug仍在。
 - 修复:两个函数开头const d=e.election,改用d.factions/d.council/d.sheQual。electionCount(e)与castBallot/concludeElection本就用对字段,无需改。

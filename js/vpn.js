@@ -377,14 +377,31 @@ window.VPN = (function () {
   function vpnSeatsHTML() {
     const cur = window.ElectionHistory ? ElectionHistory.current("vpn") : null;
     const hist = window.ElectionHistory ? ElectionHistory.history("vpn") : [];
-    if (!cur) return "";
-    const seats = cur.seats || [];
+    const seats = cur ? (cur.seats || []) : [];
+    // 政党饼图：无统计时留空占位；有统计时用 conic-gradient 绘制
+    let pieHTML = `<div class="vp-pie-empty">尚无开票统计<br><small>选举结束后显示政党席位饼图</small></div>`;
+    if (seats.length) {
+      const total = seats.reduce((a, x) => a + (x.seats || 0), 0) || 1;
+      let acc = 0;
+      const stops = seats.map(x => {
+        const start = acc / total * 100; acc += (x.seats || 0);
+        const end = acc / total * 100;
+        return `${x.color || "#888"} ${start.toFixed(2)}% ${end.toFixed(2)}%`;
+      }).join(", ");
+      pieHTML = `<div class="vp-pie" style="background:conic-gradient(${stops})"></div>
+        <div class="vp-pie-legend">${seats.map(x => `<span><i style="background:${x.color || "#888"}"></i>${x.name} ${x.seats}%</span>`).join("")}</div>`;
+    }
+    // 常委列表：理学冬永远居首（终身议长）；无统计时仅他一人，当选后补充
+    const elected = (cur && cur.elected) || [];
+    const councilList = [`<div class="vp-council-row lead"><b>理学冬</b><span>终身议长 · 自动入常</span></div>`]
+      .concat(elected.map(n => `<div class="vp-council-row"><b>${n}</b><span>本届当选</span></div>`)).join("");
     return `<div class="vpn-section vpn-seats-box">
-      <h2>🏛️ 本届议会席位（第${cur.term || 1}届 · 最新）</h2>
-      <div class="vp-seats">${seats.map(x => `<div class="vp-seat"><span style="color:${x.color}">${x.name}</span>
-        <div class="vp-bar"><i style="width:${x.seats}%;background:${x.color}"></i></div><b>${x.seats} 席</b></div>`).join("")}</div>
-      ${cur.verdictTitle ? `<div class="vpn-note">${cur.verdictTitle}</div>` : ""}
-      ${cur.elected && cur.elected.length ? `<div class="vpn-elected">👑 本届当选常委（10 选 4）：${cur.elected.join(" · ")} ｜ 理学冬阁下为终身议长，自动入常</div>` : ""}
+      <h2>🏛️ 议会席位与常委</h2>
+      <div class="vp-pie-wrap"><div class="vp-pie-title">政党席位分布</div>${pieHTML}</div>
+      <div class="vp-council"><div class="vp-pie-title">常务委员会</div>${councilList}</div>
+      ${cur && cur.verdictTitle ? `<div class="vpn-note">${cur.verdictTitle}</div>` : ""}
+      ${cur && seats.length ? `<div class="vp-seats">${seats.map(x => `<div class="vp-seat"><span style="color:${x.color}">${x.name}</span>
+        <div class="vp-bar"><i style="width:${x.seats}%;background:${x.color}"></i></div><b>${x.seats} 席</b></div>`).join("")}</div>` : ""}
       ${hist.length ? `<details class="vpn-hist"><summary>▾ 历届议会（近 ${hist.length} 届历史）</summary>
         ${hist.map((h, i) => `<div class="vp-hist-row"><b>${hist.length - i} 届前</b> ${(h.seats || []).map(s => `${s.name} ${s.seats}席`).join(" ｜ ")}</div>`).join("")}
       </details>` : ""}

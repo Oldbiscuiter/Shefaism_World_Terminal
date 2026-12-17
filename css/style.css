@@ -2088,3 +2088,18 @@ body.she-flash::before { content: ""; position: fixed; inset: 0; z-index: 999; b
 .ce-toast.lead { border-color: #a5d6a7; box-shadow: 0 6px 30px rgba(165,214,167,.3); }
 .ce-toast .ce-toast-sub { display:block; margin-top:6px; font-size:11px; color:#9db5a3; line-height:1.6; }
 .ce-toast .ce-toast-sub b { color:#ffd54f; }
+
+/* 5.51 VPN首页：政党席位饼图 + 常委列表 */
+.vp-pie-wrap, .vp-council { padding:12px 14px; background:var(--bg-panel-2); border:1px solid var(--green-border); border-radius:8px; margin-bottom:10px; }
+.vp-pie-title { font-size:12px; color:var(--green-bright); font-weight:bold; margin-bottom:10px; }
+.vp-pie { width:150px; height:150px; border-radius:50%; margin:0 auto 12px; border:2px solid var(--green-border); box-shadow:0 0 0 6px rgba(52,211,153,.08); }
+.vp-pie-empty { min-height:150px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:var(--ink-dim); font-size:13px; border:1px dashed var(--green-border); border-radius:50%; width:150px; margin:0 auto 12px; }
+.vp-pie-empty small { font-size:10px; margin-top:6px; }
+.vp-pie-legend { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:center; font-size:11px; color:var(--ink-muted); }
+.vp-pie-legend span { display:flex; align-items:center; gap:4px; }
+.vp-pie-legend i { width:10px; height:10px; border-radius:2px; display:inline-block; }
+.vp-council-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 10px; margin-bottom:5px; background:rgba(52,211,153,.05); border:1px solid var(--green-border); border-radius:5px; font-size:12.5px; }
+.vp-council-row b { color:var(--ink-white); }
+.vp-council-row span { color:var(--ink-dim); font-size:11px; }
+.vp-council-row.lead { background:rgba(253,230,138,.1); border-color:#fde68a; }
+.vp-council-row.lead b { color:#fde68a; }

@@ -142,7 +142,7 @@ window.ElectionData = (function () {
   // ---- 10党池：佘党(三党合一) + 现有5党 + 新增4党 ----
   // 佘党固定参选；其余9党每局随机抽5，合计6党
   const PARTY_POOL_10 = [
-    { id: "she",  name: "佘党", en: "She Party", cand: "佘党候选人", slogan: "万物归佘，三党同主", claim: "蛇党、光党、辉党合一为佘党，以民主政治之形，行佘有制之实。", color: "#34d399", isShe: true },
+    { id: "she",  name: "佘党", en: "She Party", cand: "佘丽", slogan: "万物归佘，三党同主", claim: "蛇党、光党、辉党合一为佘党，以民主政治之形，行佘有制之实。", color: "#34d399", isShe: true },
     { id: "tech", name: "硕学进步党", en: "Progressive Technocrats", cand: "何塞·阿尔瓦雷斯", slogan: "计算即秩序，硕学即未来", claim: "计算即秩序，让算法为每一个公民规划最优人生。", color: "#4dd0ff" },
     { id: "med",  name: "生命伦理党", en: "Bioethics Party", cand: "英格丽德·维贝克", slogan: "延寿有边界，伦理先于科技", claim: "延寿须有边界，伦理先于科技一步。", color: "#7fff9f" },
     { id: "labor",name: "效率与劳动党", en: "Efficiency & Labour", cand: "穆斯塔法·卡迪尔", slogan: "技术为劳动服务", claim: "技术为劳动服务，让工人先于芯片获得尊严。", color: "#ffd54f" },
@@ -156,8 +156,14 @@ window.ElectionData = (function () {
   ];
 
   // ---- 候选人库：每党1人 + 16名无党籍（杜撰），每局抽4名无党籍凑足常委池10人 ----
+  // 佘党默认候选人：玩家未通关时用资料库里姓佘的真人（HERO_SHE/LACKEYS），每局随机一位
+  const sheDefaultNames = HERO_SHE.filter(x => x.name.startsWith("佘")).concat(LACKEYS.filter(x => x.name.startsWith("佘")));
+  function pickSheCandidate() {
+    const x = sheDefaultNames[Math.floor(Math.random() * sheDefaultNames.length)] || { name: "佘丽", en: "She Li" };
+    return { name: x.name, en: x.en, claim: "万物皆具佘性，我已准备好进入议会。" };
+  }
   const PARTY_CANDIDATES = {
-    she:      { name: "佘党候选人", en: "She Party Candidate", claim: "万物皆具佘性，我已准备好进入议会。" },
+    she:      pickSheCandidate(),
     tech:     { name: "何塞·阿尔瓦雷斯", en: "José Álvarez", claim: "计算即秩序，让每一分资源流入正确的齿轮。" },
     med:      { name: "英格丽德·维贝克", en: "Ingrid Vibeck", claim: "延寿应有边界，伦理先于科技一步。" },
     labor:    { name: "穆斯塔法·卡迪尔", en: "Mustafa Kadir", claim: "技术为劳动服务，不为延寿执念。" },
@@ -212,7 +218,8 @@ window.ElectionData = (function () {
     const factions = [she].concat(others.slice(0, 5));
 
     const qual = getSheQualification();
-    // 佘党候选人：玩家有资格则用玩家姓名，否则用资料库佘党候选人
+    // 佘党候选人：玩家有资格则用玩家姓名，否则每局从资料库姓佘真人中随机一位
+    if (!(qual.qualified && qual.playerName)) PARTY_CANDIDATES.she = pickSheCandidate();
     const sheCandName = qual.qualified && qual.playerName ? qual.playerName : PARTY_CANDIDATES.she.name;
 
     // 常委候选池10人：6党各推1人（含佘党）
