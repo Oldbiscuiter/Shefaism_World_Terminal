@@ -80,7 +80,7 @@ window.ElectionData = (function () {
   // 20名佘阵营喽啰（多姓佘+外文名，偶尔当选）
   const LACKEYS = [
     { name: "佘为民", en: "She Weimin" }, { name: "佘承志", en: "She Chengzhi" },
-    { name: "佘光辉", en: "She Guanghui" }, { name: "佘守拙", en: "She Shouzhuo" },
+    { name: "佘守拙", en: "She Shouzhuo" },
     { name: "佘铁柱", en: "She Tiezhu" }, { name: "佘玉兰", en: "She Yulan" },
     { name: "佘建设", en: "She Jianshe" }, { name: "佘红梅", en: "She Hongmei" },
     { name: "佘跃进", en: "She Yuejin" }, { name: "佘卫东", en: "She Weidong" },
