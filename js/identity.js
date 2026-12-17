@@ -17,6 +17,7 @@ window.IdentityApp = (function () {
     { q: "禄位兵制服的颜色是？", opts: ["墨绿", "雪白", "血红", "深蓝"], a: 0 }
   ];
   let pendingReg = null;
+  let regAvatar = null; // 注册页选中的头像（预设 id 或 data: 图片）；必选
 
   const RESTRICTED = ["v4", "v2", "v3", "time", "tower", "classified"]; // 需登录的导航
   let wrongCount = 0;
@@ -180,6 +181,12 @@ window.IdentityApp = (function () {
         <div class="id-term-body">
           <p class="id-line">&gt; 登记即视为自愿交出剩余时间。以下信息将写入您的永久护照。</p>
           <div class="id-field"><label>&gt; 姓名：</label><input id="reg-name" placeholder="输入姓名" autocomplete="off" /></div>
+          <div class="id-field"><label>&gt; 面部录入 / FACE（必选）：</label>
+            <div class="reg-avatar-grid" id="reg-avatar-grid"></div>
+            <div class="reg-avatar-upload"><label class="btn btn-sm" for="reg-avatar-file">📷 上传照片</label>
+              <input type="file" id="reg-avatar-file" accept="image/*" style="display:none" onchange="IdentityApp.regUploadAvatar(event)" />
+              <span id="reg-avatar-status" style="font-size:10px;color:var(--ink-dim);margin-left:8px">未选择 · 请选择预设或上传</span></div>
+          </div>
           <div class="id-field"><label>&gt; 性别：</label>
             <select id="reg-gender" class="id-select" onchange="IdentityApp.onGenderChange()">
               <option value="男">男</option><option value="女">女</option><option value="佘">佘（已佘化 · 超越性别）</option>
@@ -217,6 +224,32 @@ window.IdentityApp = (function () {
             </select>
             <input id="reg-eyes-custom" class="id-input" placeholder="输入自定义瞳色" style="display:none;margin-top:6px" />
           </div>
+          <div class="id-field"><label>&gt; 岗位 / OCCUPATION（必选）：</label>
+            <select id="reg-job" class="id-select">
+              <option value="">— 请选择岗位 —</option>
+              <optgroup label="生产类">
+                <option value="第三超级工厂·齿轮校准员">第三超级工厂·齿轮校准员</option>
+                <option value="营养膏分发枢纽·配给员">营养膏分发枢纽·配给员</option>
+                <option value="共振塔·波形监测员">共振塔·波形监测员</option>
+                <option value="西瓜衫纺织厂·染色工">西瓜衫纺织厂·染色工</option>
+                <option value="思想塔·结构巡检员">思想塔·结构巡检员</option>
+              </optgroup>
+              <optgroup label="治理类">
+                <option value="禄位兵总署·档案誊抄员">禄位兵总署·档案誊抄员</option>
+                <option value="Zone 网格管理员">Zone 网格管理员</option>
+                <option value="思想纯度核验员">思想纯度核验员</option>
+                <option value="赞美语诵读音准员">赞美语诵读音准员</option>
+                <option value="公民检举站·受理员">公民检举站·受理员</option>
+              </optgroup>
+              <optgroup label="特殊类">
+                <option value="思想净化日·督导员">思想净化日·督导员</option>
+                <option value="共振号角值守员">共振号角值守员</option>
+                <option value="软流层看护员">软流层看护员</option>
+                <option value="无雨之灾·旱情记录员">无雨之灾·旱情记录员</option>
+                <option value="按佘分配·计秒员">按佘分配·计秒员</option>
+              </optgroup>
+            </select>
+          </div>
           <div id="reg-error" class="id-error"></div>
           <div class="id-term-actions">
             <button class="btn btn-primary" onclick="IdentityApp.register()">生成编号并签发护照</button>
@@ -241,6 +274,44 @@ window.IdentityApp = (function () {
     setOpts("reg-h-y", Array.from({length:178},(_,i)=>String(i+1900)), "2077");
     setOpts("reg-h-m", Array.from({length:12},(_,i)=>String(i+1)), "1");
     fillHumanDays();
+    // 面部录入：预设头像网格（必选）
+    regAvatar = null;
+    const grid = document.getElementById("reg-avatar-grid");
+    const avatars = (window.IdentityCards && IdentityCards.AVATARS) || [];
+    if (grid) {
+      grid.innerHTML = avatars.map((a, i) => `<div class="reg-av-item" onclick="IdentityApp.regPickAvatar('${a.id}',${i})" id="regav-${i}" title="${a.name}">
+        <div class="reg-av-img">${a.svg}</div><div class="reg-av-name">${a.name.replace(/^.* · /, "")}</div></div>`).join("");
+    }
+    const st = document.getElementById("reg-avatar-status");
+    if (st) { st.textContent = "未选择 · 请选择预设或上传"; st.style.color = "var(--ink-dim)"; }
+  }
+  // 注册页：选预设头像
+  function regPickAvatar(aid, idx) {
+    regAvatar = aid;
+    document.querySelectorAll(".reg-av-item").forEach((el, i) => el.classList.toggle("sel", i === idx));
+    const st = document.getElementById("reg-avatar-status");
+    if (st) { st.textContent = "✓ 已选择预设头像"; st.style.color = "var(--green-bright)"; }
+  }
+  // 注册页：上传照片（canvas 压缩到 200×200，存 data URL）
+  function regUploadAvatar(ev) {
+    const file = ev && ev.target && ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas"); c.width = 200; c.height = 200;
+        const ctx = c.getContext("2d");
+        const side = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 200, 200);
+        regAvatar = c.toDataURL("image/jpeg", 0.82);
+        document.querySelectorAll(".reg-av-item").forEach(el => el.classList.remove("sel"));
+        const st = document.getElementById("reg-avatar-status");
+        if (st) { st.textContent = "✓ 已上传照片（存于本机）"; st.style.color = "var(--green-bright)"; }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
   }
   function fillHumanDays() {
     const y = parseInt((document.getElementById("reg-h-y") || {}).value, 10) || 2077;
@@ -267,6 +338,9 @@ window.IdentityApp = (function () {
     }
     const name = val("reg-name");
     if (!name) { const e = document.getElementById("reg-error"); if (e) e.textContent = "请填写姓名。"; return; }
+    if (!regAvatar) { const e = document.getElementById("reg-error"); if (e) e.textContent = "请录入面部档案——无面者不得登记（选预设头像或上传照片）。"; return; }
+    const job = val("reg-job");
+    if (!job) { const e = document.getElementById("reg-error"); if (e) e.textContent = "请选择岗位——无岗位者不得登记。"; return; }
     let gender = val("reg-gender") || "佘";
     if (gender === "__custom") gender = val("reg-gender-custom") || "自定义";
     const cal = val("reg-calendar") || "she";
@@ -277,7 +351,7 @@ window.IdentityApp = (function () {
     let eyes = val("reg-eyes") || "墨绿";
     if (eyes === "__custom") eyes = val("reg-eyes-custom") || "杂色";
     // 暂存登记信息，进入常识测评
-    pendingReg = { name, gender, birth, birthplace, eyes };
+    pendingReg = { name, gender, birth, birthplace, eyes, job, avatar: regAvatar };
     showCivics();
   }
 
@@ -327,7 +401,9 @@ window.IdentityApp = (function () {
     const code = "GH-125-" + String(hash % 1000000).padStart(6, "0");
     const jobs = ["第三超级工厂·齿轮校准员", "Zone P 叠罗汉宿舍·网格管理员", "共振号角值守员", "禄位兵总署·档案誊抄员", "营养膏分发枢纽·配给员", "思想净化日·督导员"];
     const id = { code, purity, basePurity: parseFloat(purity), correct, name, gender: pendingReg.gender, birth: pendingReg.birth,
-      birthplace: pendingReg.birthplace, eyes: pendingReg.eyes, job: jobs[hash % jobs.length],
+      birthplace: pendingReg.birthplace, eyes: pendingReg.eyes,
+      job: pendingReg.job || jobs[hash % jobs.length], // 注册页所选岗位；老流程兜底
+      avatar: pendingReg.avatar || "faceless",        // 注册页必选头像
       at: Date.now(), guest: false };
     ProfileStore.setProfile(id.code); // 新构件身份命名空间
     ProfileStore.set(KEY, JSON.stringify(id));
@@ -666,7 +742,7 @@ window.IdentityApp = (function () {
   function visaPageNo(idx) { return PP.VISA_START + Math.max(0, Math.min(95, idx)); }
   return {
     getIdentity, isAuthenticated, openTerminal, renderTerminal, closeTerminal,
-    showRegister, register, initRegFields, fillHumanDays, onGenderChange, onEyesChange, onCalendarChange, showCivics, finishRegister, showPassport, getAccounts, turnPage, saveEmergency, enterFromPassport, pickAvatarInline, switchAccount, deleteAccount, passportOf, login, enterAsGuest, logout, proceed, applyAccessControl, denied,
+    showRegister, register, initRegFields, fillHumanDays, onGenderChange, onEyesChange, onCalendarChange, regPickAvatar, regUploadAvatar, showCivics, finishRegister, showPassport, getAccounts, turnPage, saveEmergency, enterFromPassport, pickAvatarInline, switchAccount, deleteAccount, passportOf, login, enterAsGuest, logout, proceed, applyAccessControl, denied,
     visaPageNo, openVisaArtWorkshop, uploadVisaArt, resetVisaArt
   };
 })();

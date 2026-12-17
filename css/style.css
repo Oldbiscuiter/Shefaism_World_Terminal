@@ -2109,3 +2109,37 @@ body.she-flash::before { content: ""; position: fixed; inset: 0; z-index: 999; b
 .vpn-home-right .vpn-nation-card, .vpn-home-right .vpn-headline-card { margin:0; }
 .vpn-headline-card h2 { font-size:15px; }
 .vpn-headline-card .vpn-news-card { padding:9px 12px; font-size:12.5px; }
+
+/* ==========================================================================
+   5.59 · 注册页面部录入网格
+   ========================================================================== */
+.reg-avatar-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:6px 0; }
+.reg-av-item { border:1px solid var(--green-border); border-radius:5px; overflow:hidden; cursor:pointer; background:var(--bg-panel-2); transition:all .15s; }
+.reg-av-item:hover { border-color:var(--green-bright); }
+.reg-av-item.sel { border-color:#fde68a; box-shadow:0 0 0 1px #fde68a,0 0 10px rgba(253,230,138,.25); }
+.reg-av-img { height:52px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+.reg-av-img svg { width:52px; height:52px; }
+.reg-av-name { font-size:9px; color:var(--ink-muted); text-align:center; padding:2px 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.reg-avatar-upload { margin-top:4px; display:flex; align-items:center; }
+@media(max-width:760px){ .reg-avatar-grid{grid-template-columns:repeat(3,1fr)} }
+
+/* ==========================================================================
+   5.59 · 电子签证四枚出入境章（光辉国2 + 具体时代2）
+   ========================================================================== */
+.evisa-stamps { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0 14px; padding:10px; border:1px dashed rgba(253,230,138,.4); border-radius:8px; }
+.ev-stamp { box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:8px 6px; min-height:88px; opacity:.88; filter:saturate(.85); }
+.ev-stamp b { font-size:12px; letter-spacing:.5px; }
+.ev-stamp span { font-size:8.5px; margin-top:3px; opacity:.85; letter-spacing:.3px; }
+.ev-stamp em { font-size:9px; font-style:normal; margin-top:4px; opacity:.75; }
+.ev-stamp.round { border-radius:50%; width:118px; height:118px; margin:0 auto; }
+.ev-stamp.square { border-radius:6px; }
+/* 光辉国两章：墨绿金 */
+.ev-stamp.home { border:2px solid #fde68a; color:#fde68a; background:rgba(6,61,30,.55); }
+.ev-stamp.home.out { transform:rotate(-9deg); }
+.ev-stamp.home.check { transform:rotate(7deg); border-style:double; }
+/* 具体时代两章：佘历金绿 / 人历青灰 */
+.evisa-stamps.she-era .ev-stamp.era { border:2px solid #7fff9f; color:#bff5cf; background:rgba(2,40,20,.55); transform:rotate(5deg); }
+.evisa-stamps.she-era .ev-stamp.era.permit { transform:rotate(-6deg); border-style:double; }
+.evisa-stamps.human-era .ev-stamp.era { border:2px solid #9fd8e8; color:#cfeaf2; background:rgba(10,30,45,.55); transform:rotate(5deg); }
+.evisa-stamps.human-era .ev-stamp.era.permit { transform:rotate(-6deg); border-style:double; }
+@media(max-width:760px){ .evisa-stamps{grid-template-columns:1fr} }

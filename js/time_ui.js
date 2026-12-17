@@ -372,6 +372,7 @@ window.VisaPage = (function () {
     const A = window.PASSPORT_ART || {};
     const bg = A["visa" + ((rec.no - 1) % 8)] || "";
     const no = "VIS-" + String(rec.no).padStart(3, "0");
+    const eraTone = rec.kind === "she" ? "she-era" : "human-era"; // 时代章配色：佘历金绿 / 人历青灰
     return `<div class="evisa" style="background-image:url('data:image/svg+xml;utf8,${encodeURIComponent(bg)}')">
       <div class="evisa-overlay"></div>
       <div class="evisa-inner">
@@ -385,7 +386,12 @@ window.VisaPage = (function () {
           <div><span>签证编号 / VISA NO.</span><b>${no}</b></div>
         </div>
         <p class="evisa-note">准予持照人出境一次，返回后须重新申请。<br><span class="en">Valid for a single departure. A new visa is required for each return.</span></p>
-        <div class="evisa-seal">禄位兵总署<br><span>SHE-DEFENDER HQ</span><br>✅ 核准 / GRANTED</div>
+        <div class="evisa-stamps ${eraTone}">
+          <div class="ev-stamp round home out"><b>光辉国出入境 · 出境</b><span>FLASH STATE · DEPARTURE</span><em>${rec.date}</em></div>
+          <div class="ev-stamp round home check"><b>禄位兵总署 · 核准</b><span>SHE-DEFENDER HQ · GRANTED</span><em>${rec.officer}</em></div>
+          <div class="ev-stamp square era in"><b>${rec.name} · 入境</b><span>ENTRY · ${rec.name}</span><em>${rec.years}</em></div>
+          <div class="ev-stamp square era permit"><b>${rec.name} 口岸 · 准允</b><span>${rec.name} PORT · PERMITTED</span><em>${no}</em></div>
+        </div>
         <button class="evisa-enter" onclick="ShefaApp.closeModal();TimeTravelUI.beginDialogue('${rec.era}')" title="签证已核准，三值临时冻结，直接进入该时代">🚀 直接进入「${rec.name}」 / ENTER ERA</button>
         <div class="evisa-foot">佘性光芒照天下 · THE FLASH STATE · 凭此页出入国境</div>
       </div>
