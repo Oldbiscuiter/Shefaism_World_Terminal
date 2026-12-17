@@ -35,15 +35,18 @@ window.CountEngine = (function () {
   function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
   function wan(n) { return Math.round(n / 10000); }
 
-  // 事件驱动唱票曲线（5.44）：开局激烈差距 → 票仓暴涨(60-80%) → 3-4次翻转 → 收敛
-  // 用「每党进度」模型：累计 = target × progress，天然不超最终票数、末段必然收敛
-  // 只改开票过程，不改最终票数/席次。返回 { curves, events }
+  // 事件驱动唱票曲线（5.47 修正）：每段按权重分配「本段实际开票量」
+  // 铁律：任意时刻 各党票数之和 = 已开票总数 → 条长 = 票数/(已开票×50%) 精确反映真实占比
+  // 保留：5.43 每轮随机票数(tick 内 rollPerSec)、5.44 开局激烈差距/多次翻转/末段收敛
   function buildCurve(target, keys, segs) {
     const curves = {}; keys.forEach(k => curves[k] = []);
     const events = [];
-    const progress = {}; keys.forEach(k => progress[k] = 0);
+    const cum = {}; keys.forEach(k => cum[k] = 0);
+    const remaining = {}; keys.forEach(k => remaining[k] = target[k]);
+    const grandTotal = keys.reduce((s, k) => s + (target[k] || 0), 0) || 1;
+    const segVotes = grandTotal / segs;
     const phases = {}; keys.forEach(k => phases[k] = Math.random() * Math.PI * 2);
-    // 开局领先者：目标票数最大者，保证能拉开差距且不超它自己的 target
+    // 开局领先者：目标票数最大者
     const openLeader = keys.slice().sort((a, b) => target[b] - target[a])[0];
     // 事件段：避开开局3段与末段
     const candidates = []; for (let i = 3; i < segs - 1; i++) candidates.push(i);
@@ -54,35 +57,48 @@ window.CountEngine = (function () {
     candidates.slice(0, nSurge).forEach((sg, i) => surgeSegs[sg] = keys[(i + 1) % keys.length]);
     candidates.slice(nSurge, nSurge + nFlip).forEach(sg => flipSegs[sg] = true);
 
+    // 权重分配：本段票数按权重分，任一党不超过其 remaining，溢出回流给未满者
+    // 保证每段分出去的总量 = segVotes（除非全部到达 target）
+    const allocate = (weights) => {
+      const out = {}; let left = segVotes; let active = keys.slice();
+      for (let round = 0; round < keys.length && left > 0.5 && active.length; round++) {
+        const wsum = active.reduce((a, k) => a + (weights[k] || 0), 0) || 1;
+        let used = 0; const next = [];
+        active.forEach(k => {
+          const give = Math.min(left * (weights[k] || 0) / wsum, remaining[k]);
+          out[k] = (out[k] || 0) + give; remaining[k] -= give; used += give;
+          if (remaining[k] > 0.5) next.push(k);
+        });
+        left -= used; active = next;
+      }
+      return out;
+    };
+
     for (let seg = 0; seg < segs; seg++) {
       const isLast = seg === segs - 1;
-      const rate = {};
+      const w = {};
       if (isLast) {
-        // 末段收敛：补齐到进度1
-        keys.forEach(k => rate[k] = 1 - progress[k]);
+        // 末段：强制收敛到各自 target
+        keys.forEach(k => cum[k] = target[k]);
       } else if (seg <= 2) {
-        // 开局激烈：领先者每段吃18-22%进度，其余仅2-5% → 开场条就有明显长短差
-        keys.forEach(k => rate[k] = k === openLeader ? 0.18 + Math.random() * 0.04 : 0.02 + Math.random() * 0.03);
+        // 开局激烈：领先者拿本段大头，条从0起就有明显长短差
+        const leadShare = 0.56 + Math.random() * 0.06; // 56%-62%，稳稳拉开差距
+        keys.forEach(k => w[k] = k === openLeader ? leadShare : (1 - leadShare) / (keys.length - 1));
       } else if (surgeSegs[seg]) {
-        // 票仓结算：某党拿本段60-80%增量
-        const sk = surgeSegs[seg];
-        const ratio = 0.6 + Math.random() * 0.2;
-        keys.forEach(k => rate[k] = k === sk ? ratio : 0.02 + Math.random() * 0.03);
-        events.push({ seg, key: sk, type: "surge", ratio, amount: Math.round(target[sk] * ratio) });
+        const sk = surgeSegs[seg], ratio = 0.6 + Math.random() * 0.2;
+        keys.forEach(k => w[k] = k === sk ? ratio : (1 - ratio) / (keys.length - 1));
+        events.push({ seg, key: sk, type: "surge", ratio, amount: Math.round(segVotes * ratio) });
       } else if (flipSegs[seg]) {
-        // 翻转：当前累计落后者大幅补票，制造反超
-        const sorted = keys.slice().sort((a, b) => (target[a] * progress[a]) - (target[b] * progress[b]));
+        const sorted = keys.slice().sort((a, b) => cum[a] - cum[b]);
         const underdog = sorted[0], leader = sorted[sorted.length - 1];
-        keys.forEach(k => rate[k] = k === underdog ? (0.65 + Math.random() * 0.25) : 0.02 + Math.random() * 0.03);
-        events.push({ seg, key: underdog, type: "flip", amount: Math.round(target[underdog] * 0.75), from: leader });
+        keys.forEach(k => w[k] = k === underdog ? 0.65 + Math.random() * 0.15 : (0.2 - Math.random() * 0.1) / (keys.length - 1));
+        events.push({ seg, key: underdog, type: "flip", amount: Math.round(segVotes * 0.7), from: leader });
       } else {
-        // 交替领先：正弦波动
-        keys.forEach(k => rate[k] = Math.max(0.01, 0.08 + 0.06 * Math.sin(seg * 0.85 + phases[k])));
+        // 交替领先：正弦波动（权重为正，allocate 保证总量守恒）
+        keys.forEach(k => w[k] = Math.max(0.01, 0.08 + 0.06 * Math.sin(seg * 0.85 + phases[k])));
       }
-      keys.forEach(k => {
-        progress[k] = Math.min(1, progress[k] + (rate[k] || 0));
-        curves[k].push(Math.round(target[k] * progress[k]));
-      });
+      if (!isLast) { const inc = allocate(w); keys.forEach(k => cum[k] += inc[k]); }
+      keys.forEach(k => curves[k].push(Math.round(cum[k])));
       if (events.length && events[events.length - 1].seg === seg) {
         const leader = keys.slice().sort((a, b) => curves[b][seg] - curves[a][seg])[0];
         events[events.length - 1].leaderAfter = leader;
