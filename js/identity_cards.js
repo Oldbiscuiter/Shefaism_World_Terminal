@@ -296,7 +296,7 @@ window.IdentityCards = (function () {
       const onArchive = active && /panel-(tower|history|scriptures|gallery|classified)/.test(active.id || "");
       if (onArchive) tickArchive(); else idleTick();
       updateBadges();
-      if (++tickCount % 60 === 0) syncStatusDisplay(); // 每分钟同步下拉显示
+      if (++tickCount % 5 === 0) syncStatusDisplay(); // 每5秒兜底同步下拉显示（5.60，原60秒太长导致数值滞后）
       decayPuritySlowly(); // 纯度缓慢下降（每分钟0.01%）
     }, 1000);
   }
@@ -312,11 +312,17 @@ window.IdentityCards = (function () {
     if (sc < 750) return "优秀构件";
     return "模范构件";
   }
+  // 数值变动后统一刷新两处显示（5.60）：顶部栏 + 下拉菜单，杜绝不一致
+  function syncAllNumbers() {
+    syncStatusDisplay();
+    if (window.ValueBoost && ValueBoost.refreshHeader) ValueBoost.refreshHeader();
+  }
   function changeCredit(delta) {
     const id = getId(); if (!id || id.guest) return;
     id.credit = Math.max(300, Math.min(900, creditOf() + delta));
     saveId(id);
     updateBadges();
+    syncAllNumbers();
   }
 
   // 39字《第一赞美语》：信度低迷时的常规恢复手段（口径乙向满靠拢10%）
@@ -455,7 +461,7 @@ window.IdentityCards = (function () {
     const add = amount * mult;
     id.basePurity = basePurity(); // 首次固定基准
     id.purity = Math.min(100, +(currentPurity() + add).toFixed(2));
-    saveId(id); updateBadges();
+    saveId(id); updateBadges(); syncAllNumbers();
   }
   // 每分钟缓慢下降 0.01%（下限为基准的50%，不跌破）
   function decayPuritySlowly() {
@@ -513,7 +519,7 @@ window.IdentityCards = (function () {
     AVATARS, avatarHTML, showAvatarPicker, pickAvatar, uploadAvatar, pickCustom, delCustom, confirmAvatar,
     showIDCard, showHealth, showCredit, statusDropdownHTML, toggleDropdown, homeCardsHTML,
     healthState, initHealth, currentPurity, basePurity, healthMultiplier, gainPurity, decayPuritySlowly,
-    accountSwitchList, showRegisterNew, syncStatusDisplay,
+    accountSwitchList, showRegisterNew, syncStatusDisplay, syncAllNumbers,
     tickArchive, idleTick, encryptedVisit, startTicks,
     creditOf, creditLabel, changeCredit, creditUpTen, praiseRecoverPanel, doPraiseRecover, getId, updateBadges
   };

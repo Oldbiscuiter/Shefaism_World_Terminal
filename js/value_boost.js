@@ -21,11 +21,15 @@ window.ValueBoost = (function () {
     return { credit, health: health.score, purity };
   }
   function refreshHeader() {
-    const el = document.getElementById("header-stats"); if (!el) return;
     const v = vals();
-    el.innerHTML = `<span class="hs-item" title="佘信度">📊 ${v.credit}</span>
-      <span class="hs-item" title="佘康码">🩺 ${v.health}</span>
-      <span class="hs-item" title="思想纯度">🧬 ${v.purity.toFixed(1)}%</span>`;
+    const el = document.getElementById("header-stats");
+    if (el) {
+      el.innerHTML = `<span class="hs-item" title="佘信度">📊 ${v.credit}</span>
+        <span class="hs-item" title="佘康码">🩺 ${v.health}</span>
+        <span class="hs-item" title="思想纯度">🧬 ${v.purity.toFixed(1)}%</span>`;
+    }
+    // 顶部栏与身份下拉同步刷新（5.60）：同一数值同一时刻，杜绝两处显示不一致
+    if (window.IdentityCards && IdentityCards.syncStatusDisplay) IdentityCards.syncStatusDisplay();
   }
 
   // 提升途径（按类型）

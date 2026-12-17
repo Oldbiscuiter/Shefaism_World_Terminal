@@ -18,6 +18,13 @@
 
 
 
+
+## 5.60 修订内容（顶部与下拉数值一致）
+- 用户:顶部栏三数值(692/48/47.9%)与身份下拉(佘康53/佘信853)不一致。
+- 根因:下拉菜单是登录时生成的静态快照,syncStatusDisplay每60秒才同步一次,且changeCredit/gainPurity等数值变动只刷updateBadges不刷下拉与顶部栏,导致两处来自不同时刻。
+- 修复:value_boost.refreshHeader刷新顶部栏时同步调IdentityCards.syncStatusDisplay;identity_cards新增syncAllNumbers()并在changeCredit/gainPurity变动时调用(顶部+下拉双刷);tick兜底同步从60秒改为5秒。
+- 验证:语法/全模块0冲突/同步链路6项全过。
+
 ## 5.59 修订内容（注册照片+职业 / 签证四章）
 - 用户:注册页没有照片和职业选择;电子签证要4个章(光辉国出入境+该时代出入境各2),章上写明具体时代名。
 - 注册页:加面部录入网格(10预设头像+上传照片canvas压缩,必选,未选拦截"无面者不得登记")+15职业下拉(生产/治理/特殊三类,必选);写入pendingReg.job/avatar,finishRegister落库,老流程hash兜底;护照内页照片/岗位自动同步。
