@@ -99,14 +99,14 @@ window.ElectionData = (function () {
     "服从即自由，校准即幸福。", "愿做永生洪流中一滴纯净的水。"
   ];
 
-  // V3常委候选池：全部佘方领军人物 + 从20喽啰中随机抽4（共12人）
-  // 若 HERO_SHE 增补人物，候选池自动增补席位
+  // V3常委候选池（5.56）：共8人 = 5位佘方英雄(取自人佘大决战佘方英雄库) + 3位喽啰，每局随机
+  // 通关后 withSixth 追加玩家 → 9人
   function pickCouncilPool(n) {
-    const all = HERO_SHE.map((x, i) => ({ x, i, kind: "leader" }));
-    const lac = LACKEYS.slice();
-    for (let i = lac.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [lac[i], lac[j]] = [lac[j], lac[i]]; }
-    lac.slice(0, 4).forEach((x, j) => all.push({ x, i: HERO_SHE.length + j, kind: "lackey" }));
-    return all.map(({ x, i, kind }) => ({
+    const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const heroes = shuffle(HERO_SHE).slice(0, 5).map(x => ({ x, kind: "leader" }));
+    const lackeys = shuffle(LACKEYS).slice(0, 3).map(x => ({ x, kind: "lackey" }));
+    const all = heroes.concat(lackeys);
+    return all.map(({ x, kind }, i) => ({
       id: "pool" + i,
       name: x.name, en: x.en, kind,
       claim: kind === "leader" ? SHE_CLAIMS[i % SHE_CLAIMS.length] : (SHE_CLAIMS[(i + 3) % SHE_CLAIMS.length]),

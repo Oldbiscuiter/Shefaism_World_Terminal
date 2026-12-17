@@ -12,6 +12,13 @@
 
 
 
+
+## 5.56 修订内容（三票选举常委候选池 8/9 人）
+- 用户:三票选举常委8人候选(英雄+喽啰),通关后+玩家=9人;英雄取自人佘大决战佘方英雄库(传记数据库)。
+- 修复:pickCouncilPool改为每局从HERO_SHE随机抽5英雄+LACKEYS随机抽3喽啰=8人(原为8英雄+4喽啰=12人);withSixth通关后+玩家=9人。
+- 附带bug:game-v3 fresh()的pool.map丢了weight字段→玩家加权优势未生效,已保留weight;加POOL_VER=3+refreshPoolIfNeeded,旧存档(未投常委票)强制刷新候选池,已投过则不刷(防id失效)。
+- 验证:31项全过(每局5英雄+3喽啰/20局名单随机/通关9人含玩家weight/旧存档刷新/英雄来自传记库)、38模块0冲突。
+
 ## 5.55 修订内容（VPN首页布局协调）
 - 用户:VPN首页今日头条移到国家标志下面,页面更协调(截图右列国家标志下方大片空白、左列席位常委很长,两列失衡)。
 - 修复:抽出headlineCardHTML();pageHome的vpn-home-duo右列改为vpn-home-right(flex column)上下堆叠国家标志卡+今日头条卡;三个小组件(vw-grid)仍在duo下方全宽;头条卡新闻行更紧凑。CSS vpn-home-right/紧凑头条。

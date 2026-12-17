@@ -47,14 +47,25 @@ window.GameV3 = (function () {
   function r4() { return String(Math.floor(Math.random() * 1001)).padStart(4, "0"); }
   function save() { try { ProfileStore.set(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
   function load() { try { return JSON.parse(ProfileStore.get(SAVE_KEY) || "null"); } catch (e) { return null; } }
+  const POOL_VER = 3; // 3=英雄5+喽啰3共8人(通关+玩家=9人)，玩家weight保留
   function fresh() {
-    let pool = (window.ElectionData && ElectionData.pickCouncilPool(4)) || [];
-    if (window.ElectionData) pool = ElectionData.withSixth(pool); // 第六常委玩家进池
+    let pool = (window.ElectionData && ElectionData.pickCouncilPool(8)) || [];
+    if (window.ElectionData) pool = ElectionData.withSixth(pool); // 通关玩家进池(第9人)
     return {
       started: false, round: 0, votes: [], motions: [], motionIdx: -1,
-      motionResults: [], finished: false, eggShown: false,
-      councilPool: pool.map(x => ({ id: x.id, name: x.name, en: x.en, claim: x.claim, color: x.color }))
+      motionResults: [], finished: false, eggShown: false, poolVer: POOL_VER,
+      councilPool: pool.map(x => ({ id: x.id, name: x.name, en: x.en, claim: x.claim, color: x.color, weight: x.weight || 1 }))
     };
+  }
+  // 老存档候选池版本不符 → 重新生成候选池（保留投票进度）
+  function refreshPoolIfNeeded(s) {
+    if (!s) return s;
+    if (s.poolVer === POOL_VER && Array.isArray(s.councilPool)) return s;
+    let pool = (window.ElectionData && ElectionData.pickCouncilPool(8)) || [];
+    if (window.ElectionData) pool = ElectionData.withSixth(pool);
+    s.poolVer = POOL_VER;
+    s.councilPool = pool.map(x => ({ id: x.id, name: x.name, en: x.en, claim: x.claim, color: x.color, weight: x.weight || 1 }));
+    return s;
   }
 
   function showBackstory() {
@@ -308,9 +319,9 @@ window.GameV3 = (function () {
           <div class="vpn-claim">「${l.claim || ""}」</div>
         </button>`).join("")}</div>`;
     }
-    // council：从候选池随机抽出的4人（每届不同）
+    // council：候选池8人（5英雄+3喽啰，通关+玩家=9），每届随机
     const pool = (state && state.councilPool) || [];
-    return `<div class="vpn-note" style="font-size:11px;margin-bottom:10px">常委候选池由佘方人物与佘性喽啰随机抽取4人，每届不同。</div>
+    return `<div class="vpn-note" style="font-size:11px;margin-bottom:10px">常委候选池共 ${pool.length} 人：佘方英雄与佘性喽啰随机组成，通关者另占一席，每届不同。</div>
       <div class="v3-candidates">${pool.map(c => `<button class="v3-cand v3-head" onclick="GameV3.vote('${c.id}')">
         <div class="v3-head-circle" style="border-color:${c.color};color:${c.color}">${c.name.slice(0, 1)}</div>
         <div style="font-size:12px;color:var(--ink-white)">${c.name}</div>
@@ -327,7 +338,16 @@ window.GameV3 = (function () {
   }
 
   function restart() { state = fresh(); save(); render(); }
-  function resume() { const s = load(); if (s) { state = s; } render(); }
+  function resume() {
+    const s = load();
+    if (s) {
+      // 仅当未投常委票时刷新候选池，避免旧投票记录里的候选 id 失效
+      const votedCouncil = (s.votes || []).some(v => v.type === "council");
+      state = votedCouncil ? s : refreshPoolIfNeeded(s);
+      if (!votedCouncil) save();
+    }
+    render();
+  }
   function hasSave() { return !!load(); }
 
   return { showOpeningEgg,
