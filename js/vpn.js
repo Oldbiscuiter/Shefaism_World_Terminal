@@ -433,12 +433,18 @@ window.VPN = (function () {
     const s = load();
     if (!s.election) s.election = { stage: "campaign", party: "", cand: "", publicVotes: null, countIdx: 0, result: null };
     // 每届首次进入时生成：佘党固定 + 9党抽5 = 6党；常委池10人
-    if (!s.election.factions || !s.election.factions.length) {
+    // 兼容老存档：旧存档的 factions 是旧5党且无 council → 必须整体重建
+    const fs = s.election.factions, cs = s.election.council;
+    const valid = fs && fs.length === 6 && cs && cs.length === 10;
+    if (!valid) {
       const built = (window.ElectionData && ElectionData.buildVpnElection) ? ElectionData.buildVpnElection()
         : { factions: FACTIONS, council: (window.ElectionData ? ElectionData.VPN_COUNCIL : []), sheQual: { qualified: false } };
       s.election.factions = built.factions;
       s.election.council = built.council;
       s.election.sheQual = built.sheQual;
+      // 老存档可能停在 vote/count/result，但那届数据是旧的 → 退回宣传阶段重开本届
+      s.election.stage = "campaign";
+      s.election.publicVotes = null; s.election.countIdx = 0; s.election.result = null;
       save(s);
     }
     return s;
