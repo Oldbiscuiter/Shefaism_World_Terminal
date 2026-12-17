@@ -46,8 +46,11 @@ window.CountEngine = (function () {
     const grandTotal = keys.reduce((s, k) => s + (target[k] || 0), 0) || 1;
     const segVotes = grandTotal / segs;
     const phases = {}; keys.forEach(k => phases[k] = Math.random() * Math.PI * 2);
-    // 开局领先者：目标票数最大者
-    const openLeader = keys.slice().sort((a, b) => target[b] - target[a])[0];
+    // 开局领跑集团：约1/3~1/2的党/人一起领先（真实感+戏剧性），非单一领跑
+    const sortedByTarget = keys.slice().sort((a, b) => target[b] - target[a]);
+    const frontCount = Math.max(1, Math.round(keys.length * (0.4 + Math.random() * 0.12))); // 40%-52%
+    const frontRunners = sortedByTarget.slice(0, frontCount);
+    const isFront = {}; frontRunners.forEach(k => isFront[k] = true);
     // 事件段：避开开局3段与末段
     const candidates = []; for (let i = 3; i < segs - 1; i++) candidates.push(i);
     for (let i = candidates.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [candidates[i], candidates[j]] = [candidates[j], candidates[i]]; }
@@ -81,9 +84,16 @@ window.CountEngine = (function () {
         // 末段：强制收敛到各自 target
         keys.forEach(k => cum[k] = target[k]);
       } else if (seg <= 2) {
-        // 开局激烈：领先者拿本段大头，条从0起就有明显长短差
-        const leadShare = 0.56 + Math.random() * 0.06; // 56%-62%，稳稳拉开差距
-        keys.forEach(k => w[k] = k === openLeader ? leadShare : (1 - leadShare) / (keys.length - 1));
+        // 开局：领跑集团(约1/2)一起领先，内部接近(小梯度)；落后者也有参差，不再全员相同
+        const frontShare = 0.62 + Math.random() * 0.08; // 领跑集团共拿62%-70%
+        // 领跑集团内部权重接近：1.0~1.3之间小幅浮动，避免断层式一人独大
+        const frontW = frontRunners.map((k, i) => 1.0 + (frontRunners.length - i - 1) * 0.1 + Math.random() * 0.2);
+        const frontSum = frontW.reduce((a, b) => a + b, 0) || 1;
+        frontRunners.forEach((k, i) => w[k] = frontShare * frontW[i] / frontSum);
+        // 落后者：正弦+随机，彼此不同
+        const backW = keys.filter(k => !isFront[k]).map((k, i) => 0.5 + Math.random() * 0.9 + 0.3 * Math.sin(seg + i));
+        const backSum = backW.reduce((a, b) => a + b, 0) || 1;
+        keys.filter(k => !isFront[k]).forEach((k, i) => w[k] = (1 - frontShare) * backW[i] / backSum);
       } else if (surgeSegs[seg]) {
         const sk = surgeSegs[seg], ratio = 0.6 + Math.random() * 0.2;
         keys.forEach(k => w[k] = k === sk ? ratio : (1 - ratio) / (keys.length - 1));
