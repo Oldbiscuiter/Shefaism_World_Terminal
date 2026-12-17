@@ -126,7 +126,7 @@ window.CountEngine = (function () {
       container, cfg, preset, turnout, totalVotes, displayTotal, perSecActual,
       partyKeys, councilKeys, partyTarget, councilTarget, partyCurve, councilCurve,
       partyEvents: partyBuild.events, councilEvents: councilBuild.events, firedEvents: {},
-      segs: SEGS, segIdx: 0, counted: 0, done: false,
+      segs: SEGS, segIdx: 0, counted: 0, done: false, paused: false,
       warmup: 3, // 前3秒保持全0，让用户看清从0开始
       detailMode: true, // 弹窗模式：true详细 / false简约
       lastNoticeAt: 0, noticeIdx: 0, lastLeadAt: 0, leadText: ""
@@ -152,6 +152,7 @@ window.CountEngine = (function () {
             <button class="btn btn-sm" id="ce-detail-btn" onclick="CountEngine.toggleDetail()">🔔 弹窗：详细</button>
             <button class="btn btn-sm" onclick="CountEngine.jump(0.5)">⏩ 快进到中段</button>
             <button class="btn btn-sm" onclick="CountEngine.jump(1)">⏭ 快进到结束</button>
+            <button class="btn btn-sm" id="ce-pause-btn" onclick="CountEngine.togglePause()">⏸ 暂停</button>
             <button class="btn btn-sm" onclick="CountEngine.stop()">⏹ 停止</button>
           </div>
         </div>
@@ -180,7 +181,7 @@ window.CountEngine = (function () {
   }
 
   function tick() {
-    if (!state || state.done) return;
+    if (!state || state.done || state.paused) return;
     const s = state;
     if (s.warmup > 0) { s.warmup--; updateNumbers(); timer = setTimeout(tick, 1000); return; } // 前3秒全0
     s.perSecActual = rollPerSec(s.preset); // A1：每一秒重新掷开票速度
@@ -395,6 +396,21 @@ window.CountEngine = (function () {
 
   function done() { const cb = pendingDone; pendingDone = null; stop(); if (typeof cb === "function") cb(); }
   function stop() { if (timer) { clearTimeout(timer); timer = null; } state = null; }
+  function pause() {
+    const s = state; if (!s || s.done || s.paused) return;
+    s.paused = true;
+    if (timer) { clearTimeout(timer); timer = null; }
+    const btn = document.getElementById("ce-pause-btn");
+    if (btn) btn.textContent = "▶ 继续";
+  }
+  function resume() {
+    const s = state; if (!s || s.done || !s.paused) return;
+    s.paused = false;
+    const btn = document.getElementById("ce-pause-btn");
+    if (btn) btn.textContent = "⏸ 暂停";
+    timer = setTimeout(tick, 300);
+  }
+  function togglePause() { const s = state; if (!s || s.done) return; if (s.paused) resume(); else pause(); }
   function toggleDetail() {
     const s = state; if (!s) return;
     s.detailMode = !s.detailMode;
@@ -402,5 +418,5 @@ window.CountEngine = (function () {
     if (btn) btn.textContent = s.detailMode ? "🔔 弹窗：详细" : "🔕 弹窗：简约";
   }
 
-  return { PRESETS, start, stop, jump, finish, done, toggleDetail, fmt, wan, buildCurve, distribute };
+  return { PRESETS, start, stop, pause, resume, togglePause, jump, finish, done, toggleDetail, fmt, wan, buildCurve, distribute };
 })();
