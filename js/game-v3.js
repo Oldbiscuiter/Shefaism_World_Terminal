@@ -121,22 +121,11 @@ window.GameV3 = (function () {
       { id: "bak", name: "白开复", color: "#aaa", claim: "" },
       { id: "li", name: "佘丽", color: "#ffd54f", claim: "" }
     ]);
-    // 三党比例（随机，但玩家票不影响）——记录到首页选举历史
+    // 三党比例（唱票引擎用；最终席位/当选在唱票结束后按真实票数结算——5.58）
     const w = PARTIES.map(() => 0.6 + Math.random());
     const wsum = w.reduce((a, b) => a + b, 0);
-    const fixedVotes = {}; let seats = [];
+    const fixedVotes = {};
     PARTIES.forEach((p, i) => { fixedVotes[p.id] = w[i] / wsum; });
-    // 整数席位（三党分100席，和=100，无小数点）
-    const seatMap = (window.ElectionData ? ElectionData.integerSeats(
-      PARTIES.map((p, i) => ({ id: p.id, votes: w[i], exact: 100 * w[i] / wsum })), 100
-    ) : null);
-    seats = PARTIES.map((p, i) => ({ id: p.id, name: p.name, color: p.color,
-      share: seatMap ? seatMap[p.id] : Math.round(100 * w[i] / wsum) }));
-    // 常委前4当选（按权重加权随机，第六常委权重8→统计性~90%入前五）
-    const cw = council.map(c => ({ name: c.name, w: (0.4 + Math.random()) * (c.weight || 1) }));
-    cw.sort((a, b) => b.w - a.w);
-    const elected = cw.slice(0, 4).map(x => x.name);
-    if (window.ElectionHistory) ElectionHistory.record("v3", { seats, elected });
     const panel = document.getElementById("panel-v3");
     panel.innerHTML = `<div id="ce-mount" style="padding:8px"></div>`;
     const mount = document.getElementById("ce-mount");
@@ -150,7 +139,30 @@ window.GameV3 = (function () {
     } else { showOpeningEgg(); }
   }
 
+  // 唱票结束后用真实票数结算（5.58）：席位/当选与唱票显示一致
+  function settleFromCount() {
+    const data = (window.LAST_ELECTION_RECAP && window.LAST_ELECTION_RECAP.data) || null;
+    const pt = data && data.partyTarget ? data.partyTarget : null;
+    const ct = data && data.councilTarget ? data.councilTarget : null;
+    // 席位：按唱票最终票数，整数席位和=100
+    const pVotes = PARTIES.map(p => (pt ? (pt[p.id] || 0) : (0.6 + Math.random())));
+    const psum = pVotes.reduce((a, b) => a + b, 0) || 1;
+    const seatMap = (window.ElectionData ? ElectionData.integerSeats(
+      PARTIES.map((p, i) => ({ id: p.id, votes: pVotes[i], exact: 100 * pVotes[i] / psum })), 100
+    ) : null);
+    const seats = PARTIES.map((p, i) => ({ id: p.id, name: p.name, color: p.color,
+      share: seatMap ? seatMap[p.id] : Math.round(100 * pVotes[i] / psum) }));
+    // 常委前4：按唱票最终票数排序（与唱票一致）
+    const council = (state && state.councilPool) || [];
+    const elected = council.slice().sort((a, b) => (ct ? (ct[b.id] || 0) - (ct[a.id] || 0) : (b.weight || 1) - (a.weight || 1)))
+      .slice(0, 4).map(x => x.name);
+    if (window.ElectionHistory) ElectionHistory.record("v3", { seats, elected });
+    // 存一份结果供结果页展示
+    if (state) { state.v3Result = { seats, elected }; save(); }
+  }
+
   function showOpeningEgg() {
+    settleFromCount();
     if (window.Achievements) { Achievements.unlock("v3first"); Achievements.unlock("v3ten"); Achievements.unlock("v3count"); }
     if (window.ShefaApp) window.ShefaApp.showModal(
       "🗳️ 第十票 · 开票揭晓",

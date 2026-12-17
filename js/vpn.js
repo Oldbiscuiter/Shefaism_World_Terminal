@@ -602,26 +602,38 @@ window.VPN = (function () {
     } else { concludeElection(); }
   }
 
-  // 唱票结束 → 用执政联盟规则生成席次（前三执政90%/四五参议各5%/六后落选）
+  // 唱票结束 → 用「唱票引擎算出的最终票数」结算（5.58：结果与实际当选必须一致）
   function concludeElection() {
     const s = ensureElection();
     const facts = s.election.factions || FACTIONS;
-    const votes = facts.map(f => ({ id: f.id, name: f.name, color: f.color, votes: 0.3 + Math.random() * 0.7 }));
+    // 优先取唱票引擎的真实最终票数（LAST_ELECTION_RECAP.data），避免重新随机导致结果与唱票不符
+    const recapData = (window.LAST_ELECTION_RECAP && window.LAST_ELECTION_RECAP.data) || null;
+    const partyTarget = recapData && recapData.partyTarget ? recapData.partyTarget : null;
+    const councilTarget = recapData && recapData.councilTarget ? recapData.councilTarget : null;
+    // 政党席次：用唱票最终票数（无则兜底随机一次）
+    const votes = facts.map(f => ({ id: f.id, name: f.name, color: f.color,
+      votes: partyTarget ? (partyTarget[f.id] || 0) : (0.3 + Math.random() * 0.7) }));
     const res = window.ElectionData ? ElectionData.allocateCoalition(votes)
-      : { seats: {}, ruling: votes.slice(0,3).map(x=>x.id), senate: votes.slice(3,5).map(x=>x.id), out: [] };
+      : { seats: {}, ruling: votes.slice().sort((a,b)=>b.votes-a.votes).slice(0,3).map(x=>x.id), senate: votes.slice().sort((a,b)=>b.votes-a.votes).slice(3,5).map(x=>x.id), out: [] };
     const seats = facts.map(f => ({ name: f.name, color: f.color,
-      seats: Math.round((res.seats[f.id] || 0) * 10) / 10 })); // 百分比即"席次点数"(90+5+5=100)
+      seats: Math.round((res.seats[f.id] || 0) * 10) / 10 }));
     seats.sort((a, b) => b.seats - a.seats);
     const rulingNames = res.ruling.map(id => { const f = facts.find(x => x.id === id); return f ? f.name : id; });
     const senateNames = res.senate.map(id => { const f = facts.find(x => x.id === id); return f ? f.name : id; });
     const verdictTitle = `${rulingNames.join(" · ")} 组成执政联盟`;
     const verdictText = `六党参选：前三党共占 90% 席位，按得票比例分配；${senateNames.join(" · ")} 组成参议联盟，各占 5%。其余政党落选。理学冬续任议长——真民主的形式，佘有制的实质。`;
+    const turnout = recapData && recapData.turnout ? (recapData.turnout * 100).toFixed(3) : (88 + Math.random() * 10).toFixed(3);
     s.election.result = { seats, ruling: rulingNames, senate: senateNames,
-      threshold: 50, turnout: (88 + Math.random() * 10).toFixed(3), verdictTitle, verdictText };
-    // 常委前4当选（随机，与唱票独立的又一次演绎）——写入历史
-    const pool = (s.election.council || []).slice();
-    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    const elected = pool.slice(0, 4).map(x => x.name);
+      threshold: 50, turnout, verdictTitle, verdictText };
+    // 常委前4当选：按唱票最终票数排序（与唱票结果一致），无则兜底按权重随机
+    const council = (s.election.council || []).slice();
+    let elected;
+    if (councilTarget) {
+      elected = council.slice().sort((a, b) => (councilTarget[b.id] || 0) - (councilTarget[a.id] || 0)).slice(0, 4).map(x => x.name);
+    } else {
+      const weighted = council.map(x => ({ x, w: (0.4 + Math.random()) * (x.weight || 1) })).sort((a, b) => b.w - a.w);
+      elected = weighted.slice(0, 4).map(o => o.x.name);
+    }
     s.election.elected = elected;
     if (window.ElectionHistory) ElectionHistory.record("vpn", { seats: seats.map(x => ({ name: x.name, color: x.color, seats: x.seats })), verdictTitle, elected });
     s.election.stage = "result"; save(s);
@@ -631,6 +643,7 @@ window.VPN = (function () {
   function newElection() {
     const s = load(); s.election = { stage: "campaign", party: "", cand: "", publicVotes: null, countIdx: 0, result: null };
     save(s); ensureElection(); // 下一届重新抽6党与候选池
+    try { window.LAST_ELECTION_RECAP = null; } catch (e) {} // 清掉上届唱票结果，防止误用
     render();
   }
 

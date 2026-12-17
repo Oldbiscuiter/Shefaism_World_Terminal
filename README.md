@@ -14,6 +14,13 @@
 
 
 
+
+## 5.58 修订内容（选举结果与当选一致性）
+- 用户bug:议会选举结果(执政联盟/当选常委)与实际唱票不同。
+- 根因:concludeElection(理学冬)与finishVoting(三票)在唱票引擎之外各自重新随机算席位/当选,与唱票引擎显示的最终票数完全独立;唱票引擎其实已把真实票数存进LAST_ELECTION_RECAP.data(partyTarget/councilTarget)却没被用。
+- 修复:两处结算改为读LAST_ELECTION_RECAP.data——席次按partyTarget经allocateCoalition/integerSeats算、常委按councilTarget排序取前4;仅无recap时兜底随机。newElection清掉上届recap。
+- 验证:6项全过(执政第一=唱票政党票第一、常委第一=唱票常委票第一)、38模块0冲突。
+
 ## 5.57 修订内容（删佘光辉候选名 + 上线公开范围确认）
 - 删除LACKEYS候选喽啰里的"佘光辉"(与领袖同名易混);赞美语里的领袖名保持不变。
 - .gitignore移除玩法说明_管理员.md与AI_PROMPTS.md排除:用户授权玩法说明/管理员密码/提示词工具箱均可公开;仅排除.workbuddy/与zip。
