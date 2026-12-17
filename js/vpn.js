@@ -452,13 +452,15 @@ window.VPN = (function () {
     // 每届首次进入时生成：佘党固定 + 9党抽5 = 6党；常委池10人
     // 兼容老存档：旧存档的 factions 是旧5党且无 council → 必须整体重建
     const fs = s.election.factions, cs = s.election.council;
-    const valid = fs && fs.length === 6 && cs && cs.length === 10;
+    // ver=2：佘党候选人固定佘尔顿 + 无党籍库扩至32人；老存档(无ver)强制重建
+    const valid = fs && fs.length === 6 && cs && cs.length === 10 && s.election.ver === 2;
     if (!valid) {
       const built = (window.ElectionData && ElectionData.buildVpnElection) ? ElectionData.buildVpnElection()
-        : { factions: FACTIONS, council: (window.ElectionData ? ElectionData.VPN_COUNCIL : []), sheQual: { qualified: false } };
+        : { factions: FACTIONS, council: (window.ElectionData ? ElectionData.VPN_COUNCIL : []), sheQual: { qualified: false }, ver: 2 };
       s.election.factions = built.factions;
       s.election.council = built.council;
       s.election.sheQual = built.sheQual;
+      s.election.ver = built.ver || 2;
       // 老存档可能停在 vote/count/result，但那届数据是旧的 → 退回宣传阶段重开本届
       s.election.stage = "campaign";
       s.election.publicVotes = null; s.election.countIdx = 0; s.election.result = null;

@@ -142,7 +142,7 @@ window.ElectionData = (function () {
   // ---- 10党池：佘党(三党合一) + 现有5党 + 新增4党 ----
   // 佘党固定参选；其余9党每局随机抽5，合计6党
   const PARTY_POOL_10 = [
-    { id: "she",  name: "佘党", en: "She Party", cand: "佘丽", slogan: "万物归佘，三党同主", claim: "蛇党、光党、辉党合一为佘党，以民主政治之形，行佘有制之实。", color: "#34d399", isShe: true },
+    { id: "she",  name: "佘党", en: "She Party", cand: "佘尔顿", slogan: "万物归佘，三党同主", claim: "蛇党、光党、辉党合一为佘党，以民主政治之形，行佘有制之实。", color: "#34d399", isShe: true },
     { id: "tech", name: "硕学进步党", en: "Progressive Technocrats", cand: "何塞·阿尔瓦雷斯", slogan: "计算即秩序，硕学即未来", claim: "计算即秩序，让算法为每一个公民规划最优人生。", color: "#4dd0ff" },
     { id: "med",  name: "生命伦理党", en: "Bioethics Party", cand: "英格丽德·维贝克", slogan: "延寿有边界，伦理先于科技", claim: "延寿须有边界，伦理先于科技一步。", color: "#7fff9f" },
     { id: "labor",name: "效率与劳动党", en: "Efficiency & Labour", cand: "穆斯塔法·卡迪尔", slogan: "技术为劳动服务", claim: "技术为劳动服务，让工人先于芯片获得尊严。", color: "#ffd54f" },
@@ -156,11 +156,9 @@ window.ElectionData = (function () {
   ];
 
   // ---- 候选人库：每党1人 + 16名无党籍（杜撰），每局抽4名无党籍凑足常委池10人 ----
-  // 佘党默认候选人：玩家未通关时用资料库里姓佘的真人（HERO_SHE/LACKEYS），每局随机一位
-  const sheDefaultNames = HERO_SHE.filter(x => x.name.startsWith("佘")).concat(LACKEYS.filter(x => x.name.startsWith("佘")));
+  // 佘党默认候选人（玩家未通关时）：固定「佘尔顿」
   function pickSheCandidate() {
-    const x = sheDefaultNames[Math.floor(Math.random() * sheDefaultNames.length)] || { name: "佘丽", en: "She Li" };
-    return { name: x.name, en: x.en, claim: "万物皆具佘性，我已准备好进入议会。" };
+    return { name: "佘尔顿", en: "She Dun", claim: "万物皆具佘性，我已准备好进入议会。" };
   }
   const PARTY_CANDIDATES = {
     she:      pickSheCandidate(),
@@ -190,7 +188,25 @@ window.ElectionData = (function () {
     { name: "陈观澜", en: "Chen Guanlan", claim: "观水有术，必观其澜。" },
     { name: "奥列格", en: "Oleg", claim: "我没有什么可失去的，除了名字。" },
     { name: "何塞菲娜", en: "Josefina", claim: "温柔也是一种治理。" },
-    { name: "沈无声", en: "Shen Wusheng", claim: "无声者，最接近真理。" }
+    { name: "沈无声", en: "Shen Wusheng", claim: "无声者，最接近真理。" },
+    { name: "陆沉舟", en: "Lu Chenzhou", claim: "沉舟侧畔，自有千帆过。" },
+    { name: "白露", en: "Bai Lu", claim: "露水虽短，也能映出整片天。" },
+    { name: "米哈伊尔", en: "Mikhail", claim: "我不代表谁，我只代表沉默的大多数。" },
+    { name: "顾盼", en: "Gu Pan", claim: "左顾右盼，只为看清这条路的尽头。" },
+    { name: "赛琳娜", en: "Selena", claim: "月光不问是谁的窗。" },
+    { name: "老周", en: "Lao Zhou", claim: "我什么都不是，所以什么都能说。" },
+    { name: "林有虚", en: "Lin Youxu", claim: "虚者实之，实者虚之，政治亦然。" },
+    { name: "阿依莎", en: "Aisha", claim: "沙漠里长出的道理，和这里不一样。" },
+    { name: "郑笃行", en: "Zheng Duxing", claim: "笃行不倦，虽远必至。" },
+    { name: "水野静", en: "Mizuno Sei", claim: "静水最能照见真实。" },
+    { name: "费尔南多", en: "Fernando", claim: "我把选票投给每一个还在犹豫的人。" },
+    { name: "苏晚照", en: "Su Wanzhao", claim: "晚照虽迟，终究会亮。" },
+    { name: "柯岩", en: "Ke Yan", claim: "岩石不说话，但它一直在。" },
+    { name: "娜塔莉", en: "Natalie", claim: "我只有一个问题：这真的是终点吗？" },
+    { name: "程不器", en: "Cheng Buqi", claim: "君子不器，我不愿被任何标签定义。" },
+    { name: "伊莎贝尔", en: "Isabel", claim: "记忆是最小的纪念碑。" },
+    { name: "谭空", en: "Tan Kong", claim: "空即是色，色即是空，票即是票。" },
+    { name: "罗大川", en: "Luo Dachuan", claim: "大川流过的都是旧的，留下的都是新的。" }
   ];
   const IND_COLORS = ["#8ab4f8", "#f8b888", "#b39ddb", "#a5d6a7", "#ef9a9a", "#80cbc4", "#ffe082", "#ce93d8"];
 
@@ -237,7 +253,7 @@ window.ElectionData = (function () {
       claim: x.claim, independent: true
     }));
 
-    return { factions, council, sheQual: qual };
+    return { factions, council, sheQual: qual, ver: 2 }; // ver=2：佘尔顿+扩大无党籍库(32人)
   }
 
   return {
