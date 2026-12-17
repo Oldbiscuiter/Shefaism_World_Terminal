@@ -19,6 +19,14 @@
 
 
 
+
+## 5.61 修订内容（签证归档：5章+锁定）
+- 用户:完成关卡/被弹出后,显示该时代出境+光辉国入境两章(共5章),锁定该护照页,不能再直接进该时代。
+- time_travel.js加completeVisa(no)/getVisa(no):visaLog该编号打completed+completedAt(泛佘历日期)。
+- time_ui.js:beginDialogue(id,no)接收签证号存session; succeed/fail两处都调completeVisa(通关/被弹出都归档,拒签deny不碰);两个进入按钮传rec.no。
+- VisaPage.render按rec.completed:未完成4章(含准允)+进入按钮;完成后5章(准允章→该时代出境章+新增光辉国入境章)+evisa-locked锁定提示(进入按钮消失),标题标"已归档"。
+- 验证17项全过、38模块0冲突。
+
 ## 5.60 修订内容（顶部与下拉数值一致）
 - 用户:顶部栏三数值(692/48/47.9%)与身份下拉(佘康53/佘信853)不一致。
 - 根因:下拉菜单是登录时生成的静态快照,syncStatusDisplay每60秒才同步一次,且changeCredit/gainPurity等数值变动只刷updateBadges不刷下拉与顶部栏,导致两处来自不同时刻。

@@ -2143,3 +2143,13 @@ body.she-flash::before { content: ""; position: fixed; inset: 0; z-index: 999; b
 .evisa-stamps.human-era .ev-stamp.era { border:2px solid #9fd8e8; color:#cfeaf2; background:rgba(10,30,45,.55); transform:rotate(5deg); }
 .evisa-stamps.human-era .ev-stamp.era.permit { transform:rotate(-6deg); border-style:double; }
 @media(max-width:760px){ .evisa-stamps{grid-template-columns:1fr} }
+
+/* ==========================================================================
+   5.61 · 签证页归档锁定（完成后5章 + 锁定不得再进入）
+   ========================================================================== */
+.evisa-done .evisa-inner { filter:saturate(.75); }
+.evisa-done .evisa-stamps { border-color:rgba(253,230,138,.55); }
+.ev-stamp.exit { transform:rotate(-4deg); }
+.ev-stamp.entry { transform:rotate(8deg); border-style:double; }
+.evisa-locked { display:block; width:100%; margin-top:14px; padding:11px 12px; text-align:center; font-size:13px; font-weight:bold; color:#8a9a8a; background:rgba(0,0,0,.4); border:1px dashed #4a5a4a; border-radius:6px; line-height:1.7; }
+.evisa-locked .en { display:block; font-size:9.5px; font-weight:normal; color:#6a7a6a; margin-top:3px; }

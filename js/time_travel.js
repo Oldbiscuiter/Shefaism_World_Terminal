@@ -114,7 +114,20 @@ window.TimeTravel = (function () {
     return rec;
   }
 
+  // 签证归档：副本完成/被弹出后，给该编号签证打完成标记（5.61）
+  function completeVisa(no) {
+    const p = loadProgress();
+    p.visaLog = p.visaLog || [];
+    const rec = p.visaLog.find(x => x.no === no);
+    if (rec) { rec.completed = true; rec.completedAt = sheDate(); saveProgress(p); }
+    return rec || null;
+  }
+  function getVisa(no) {
+    const p = loadProgress();
+    return (p.visaLog || []).find(x => x.no === no) || null;
+  }
+
   return { HUMAN_ERAS, SHE_ERAS, ALL_ERAS, accessLevel, canTravel,
     banRemaining, imposeBan, clearBanIfOver, loadProgress, saveProgress, boostForClears,
-    VISA_MAX, VISA_OFFICERS, visaCount, grantVisa, BAN_KEY, PROGRESS_KEY };
+    VISA_MAX, VISA_OFFICERS, visaCount, grantVisa, completeVisa, getVisa, BAN_KEY, PROGRESS_KEY };
 })();

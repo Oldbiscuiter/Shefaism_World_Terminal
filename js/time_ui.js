@@ -257,17 +257,18 @@ window.TimeTravelUI = (function () {
        ${page}
        <div style="text-align:right;margin-top:12px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
          <button class="btn" onclick="IdentityApp.showPassport(null,false,IdentityApp.visaPageNo(${rec.no - 1}))">🛂 收入护照</button>
-         <button class="btn btn-primary" onclick="TimeTravelUI.beginDialogue('${era.id}')">进入副本 ›</button>
+         <button class="btn btn-primary" onclick="TimeTravelUI.beginDialogue('${era.id}',${rec.no})">进入副本 ›</button>
        </div>`
     );
   }
 
   // ---------- 传教副本（原流程） ----------
-  function beginDialogue(id) {
+  function beginDialogue(id, no) {
     const era = TimeTravel.ALL_ERAS.find(x => x.id === id);
+    if (!era) return;
     const dlg = (window.TIME_DIALOGUES && (era.kind === "she" ? TIME_DIALOGUES.she : TIME_DIALOGUES.human)[id]) || [];
     if (!dlg.length) return;
-    session = { era, dlg, step: 0, wrong: 0 };
+    session = { era, dlg, step: 0, wrong: 0, visaNo: no || null };
     showStep();
   }
   function showStep() {
@@ -300,6 +301,8 @@ window.TimeTravelUI = (function () {
       if (h) { h.score = Math.max(0, h.score - 15); try { ProfileStore.set("shefaism_health", JSON.stringify(h)); } catch (e) {} }
     }
     TimeTravel.imposeBan();
+    // 被弹出也归档该签证：补盖出境/入境章、锁定护照页（5.61）
+    if (s.visaNo && TimeTravel.completeVisa) TimeTravel.completeVisa(s.visaNo);
     if (window.Achievements) Achievements.unlock("ttban");
     session = null;
     const angry = {
@@ -330,6 +333,8 @@ window.TimeTravelUI = (function () {
     const s = session; if (!s) return;
     const prog = TimeTravel.loadProgress();
     prog.cleared = prog.cleared || {}; prog.cleared[s.era.id] = true;
+    // 该签证归档完成：补盖出境/入境章、锁定护照页（5.61）
+    if (s.visaNo && TimeTravel.completeVisa) TimeTravel.completeVisa(s.visaNo);
     let extra = "";
     if (window.IdentityCards) {
       IdentityCards.gainPurity(3);
@@ -373,10 +378,28 @@ window.VisaPage = (function () {
     const bg = A["visa" + ((rec.no - 1) % 8)] || "";
     const no = "VIS-" + String(rec.no).padStart(3, "0");
     const eraTone = rec.kind === "she" ? "she-era" : "human-era"; // 时代章配色：佘历金绿 / 人历青灰
-    return `<div class="evisa" style="background-image:url('data:image/svg+xml;utf8,${encodeURIComponent(bg)}')">
+    const done = !!rec.completed; // 该签证是否已完成副本（5.61）
+    // 未完成时4章；完成后5章：准允章→时代出境章，再加光辉国入境章
+    const stamps = [
+      `<div class="ev-stamp round home out"><b>光辉国出入境 · 出境</b><span>FLASH STATE · DEPARTURE</span><em>${rec.date}</em></div>`,
+      `<div class="ev-stamp round home check"><b>禄位兵总署 · 核准</b><span>SHE-DEFENDER HQ · GRANTED</span><em>${rec.officer}</em></div>`,
+      `<div class="ev-stamp square era in"><b>${rec.name} · 入境</b><span>ENTRY · ${rec.name}</span><em>${rec.years}</em></div>`
+    ];
+    if (done) {
+      // 停留准允已失效，由出境章取代；再补光辉国入境章 → 共5章
+      stamps.push(`<div class="ev-stamp square era exit"><b>${rec.name} · 出境</b><span>DEPARTURE · ${rec.name}</span><em>${rec.completedAt || "已归档"}</em></div>`);
+      stamps.push(`<div class="ev-stamp round home entry"><b>光辉国出入境 · 入境</b><span>FLASH STATE · ENTRY</span><em>${rec.completedAt || "已归档"}</em></div>`);
+    } else {
+      stamps.push(`<div class="ev-stamp square era permit"><b>${rec.name} 口岸 · 准允</b><span>${rec.name} PORT · PERMITTED</span><em>${no}</em></div>`);
+    }
+    // 完成后锁定：不再有「直接进入」按钮，改为归档锁定提示
+    const action = done
+      ? `<div class="evisa-locked">🔒 本页面已归档锁定 · 不得再次进入<br><span class="en">ARCHIVED & LOCKED · re-entry requires a new visa</span></div>`
+      : `<button class="evisa-enter" onclick="ShefaApp.closeModal();TimeTravelUI.beginDialogue('${rec.era}',${rec.no})" title="签证已核准，三值临时冻结，直接进入该时代">🚀 直接进入「${rec.name}」 / ENTER ERA</button>`;
+    return `<div class="evisa ${done ? 'evisa-done' : ''}" style="background-image:url('data:image/svg+xml;utf8,${encodeURIComponent(bg)}')">
       <div class="evisa-overlay"></div>
       <div class="evisa-inner">
-        <div class="evisa-head"><b>ELECTRONIC VISA / 电子签证</b><span>${no}</span></div>
+        <div class="evisa-head"><b>ELECTRONIC VISA / 电子签证${done ? ' · 已归档' : ''}</b><span>${no}</span></div>
         <div class="evisa-grid">
           <div><span>目的地 / DESTINATION</span><b>${rec.name}</b></div>
           <div><span>时期 / PERIOD</span><b>${rec.years}</b></div>
@@ -386,13 +409,8 @@ window.VisaPage = (function () {
           <div><span>签证编号 / VISA NO.</span><b>${no}</b></div>
         </div>
         <p class="evisa-note">准予持照人出境一次，返回后须重新申请。<br><span class="en">Valid for a single departure. A new visa is required for each return.</span></p>
-        <div class="evisa-stamps ${eraTone}">
-          <div class="ev-stamp round home out"><b>光辉国出入境 · 出境</b><span>FLASH STATE · DEPARTURE</span><em>${rec.date}</em></div>
-          <div class="ev-stamp round home check"><b>禄位兵总署 · 核准</b><span>SHE-DEFENDER HQ · GRANTED</span><em>${rec.officer}</em></div>
-          <div class="ev-stamp square era in"><b>${rec.name} · 入境</b><span>ENTRY · ${rec.name}</span><em>${rec.years}</em></div>
-          <div class="ev-stamp square era permit"><b>${rec.name} 口岸 · 准允</b><span>${rec.name} PORT · PERMITTED</span><em>${no}</em></div>
-        </div>
-        <button class="evisa-enter" onclick="ShefaApp.closeModal();TimeTravelUI.beginDialogue('${rec.era}')" title="签证已核准，三值临时冻结，直接进入该时代">🚀 直接进入「${rec.name}」 / ENTER ERA</button>
+        <div class="evisa-stamps ${eraTone}">${stamps.join("")}</div>
+        ${action}
         <div class="evisa-foot">佘性光芒照天下 · THE FLASH STATE · 凭此页出入国境</div>
       </div>
     </div>`;
