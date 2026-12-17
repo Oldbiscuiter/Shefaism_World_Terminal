@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shefaism 5.0 · 人佘大决战 (the Great War 119–125) 中央终端</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dreamcore.css" />
+</head>
+<body>
+  <!-- 底层脉动巨痣与复古扫描线 -->
+  <div class="mole-backdrop"></div>
+  <div class="mole-core"></div>
+  <div class="scanlines"></div>
+
+  <!-- 西瓜衫蓝绿条纹装饰带 + 39字第一赞美语滚动条 -->
+  <div class="watermelon-bar"></div>
+  <div class="praise-ticker">
+    <div class="praise-track">
+      ★ 无限伟大无限光荣无限正确的万物导师宇宙天才世界领袖蛇光辉万岁万岁万万岁万寿无疆 ★ 世界是物质的，物质是佘的 ★ 剩余时间收归佘有 · 人即生产生产资料所需要的生产资料 · 二十四小时永续之「产」 ★ 无限伟大无限光荣无限正确的万物导师宇宙天才世界领袖蛇光辉万岁万岁万万岁万寿无疆 ★
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- 顶部总控栏 -->
+    <header class="top-header">
+      <div class="leader-emblem" id="leader-emblem" title="悬停显现三位一体完全体：蛇光辉 (She Guangming)">
+        <div class="leader-symbol">
+          <img id="emblem-img" src="assets/emblem.png" alt="光辉国国徽" style="width:100%;height:100%;object-fit:contain;padding:4px;background:#eaf2ea;" />
+        </div>
+        <img id="leader-photo-img" class="leader-photo" src="assets/leader.png" alt="蛇光辉肖像" />
+      </div>
+
+      <div class="brand-title">
+        <h1>
+          光辉国 · 佘辉主义中央终端
+          <span class="version-badge">Shefaism 5.45 · Great War</span>
+        </h1>
+      </div>
+
+      <div class="header-right">
+        <div class="calendar-box">
+          <div class="calendar-label">当前历法裁定（时间解释权归属蛇光辉）</div>
+          <div class="calendar-time" id="header-cal-display">泛佘历 125年 01月 01日 00:00:00</div>
+        </div>
+        <div class="ban-indicator" id="ban-indicator" style="display:none" onclick="ShefaApp.switchTab('time')" title="点击查看外交部·时空署">
+          ⛔ 出境限制中 · 剩余 <b id="ban-countdown">01:39</b> · 点击前往时空署
+        </div>
+        <div class="header-tools">
+          <span id="identity-status" class="identity-status"></span>
+          <span id="header-stats" class="header-stats"></span>
+          <button class="btn btn-sm" onclick="Achievements.open()">🏆 我的成就</button>
+          <button class="btn btn-sm" id="clue-badge" onclick="Clues.open()" title="已解锁的密码/URL/密钥线索">🔑 线索</button>
+          <button class="btn btn-sm" onclick="ValueBoost.open()">📈 提升数值</button>
+          <button class="btn btn-sm btn-primary no-zh-convert" id="btn-zh-toggle" onclick="ShefaZh.toggle()">🀄 简体（切繁體）</button>
+          <button class="btn btn-sm" onclick="ShefaApp.showPreface()">📜 世界观总序</button>
+          <button class="btn btn-sm" onclick="ShefaApp.openWorkshop()">🛠️ 素材工坊</button>
+          <button class="btn btn-sm" id="btn-audio" onclick="ShefaApp.toggleAudio()">🔊 音效：开启</button>
+          <button class="btn btn-sm" id="btn-bgm" onclick="ShefaApp.toggleBgm()">🎵 BGM：关闭</button>
+          <button class="btn btn-sm" onclick="ShefaApp.showBgmPanel()" title="选择背景曲目">♫ 曲目</button>
+          <span style="display:inline-flex; align-items:center; gap:4px; font-size:11px;" title="梦核氛围音量">
+            <span>音量</span>
+            <input type="range" id="vol-slider" min="0" max="100" value="60" style="width:56px;" oninput="ShefaApp.setAudioVolume(this.value)" />
+            <span id="vol-label">60%</span>
+          </span>
+          <span style="display:inline-flex; align-items:center; gap:4px; font-size:11px;" title="BGM 音量">
+            <span>乐</span>
+            <input type="range" id="bgm-vol-slider" min="0" max="100" value="50" style="width:56px;" oninput="ShefaApp.setBgmVolume(this.value)" />
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 核心模块导航：国情门户 + 两大建筑聚合 -->
+    <nav class="main-nav">
+      <button class="nav-tab active nav-tab-home" data-tab="home" onclick="ShefaApp.switchTab('home')">🏠 国情门户</button>
+      <button class="nav-tab nav-tab-v4" data-tab="v4" onclick="ShefaApp.switchTab('v4')">🌑 ① V4.0 人佘大决战 (119–125)</button>
+      <button class="nav-tab" data-tab="v2" onclick="ShefaApp.switchTab('v2')">📋 ② V2.0 基层人佘斗争</button>
+      <button class="nav-tab" data-tab="v3" onclick="ShefaApp.switchTab('v3')">🗳️ ③ V3.0 三票选举</button>
+      <button class="nav-tab nav-tab-time" data-tab="time" onclick="ShefaApp.switchTab('time')">🌐 ④ 外交部·时空署</button>
+      <button class="nav-tab" data-tab="tower" onclick="ShefaApp.switchTab('tower')">🏛️ ⑤ 佘辉主义档案大楼</button>
+      <button class="nav-tab nav-tab-secret" data-tab="classified" onclick="ShefaApp.switchTab('classified')">🔐 ⑥ 人类软流层据点</button>
+    </nav>
+
+    <!-- 模块 0：光辉国国情门户（默认落地页） -->
+    <main id="panel-home" class="tab-panel active">
+      <div id="home-container"></div>
+    </main>
+
+    <!-- 模块 1：V4.0 人佘大决战（取代旧 V3.0） -->
+    <main id="panel-v4" class="tab-panel">
+      <div id="v4-container"></div>
+    </main>
+
+    <!-- 模块 2：V2.0 基层人佘斗争 -->
+    <main id="panel-v2" class="tab-panel">
+      <div id="v2-container"></div>
+    </main>
+
+    <!-- 模块 3：V3.0 三票选举（泛佘历即将消失前的最后一场选举） -->
+    <main id="panel-v3" class="tab-panel">
+      <div id="v3-container"></div>
+    </main>
+
+    <!-- 模块：时空穿梭局（护照通行） -->
+    <main id="panel-time" class="tab-panel">
+      <div id="time-container"></div>
+    </main>
+
+    <!-- 模块 4：佘辉主义档案大楼（聚合：官方列传/奋斗史/国土地图/典籍/历史资料库） -->
+    <main id="panel-tower" class="tab-panel">
+      <div class="subnav-bar" id="tower-subnav">
+        <span class="subnav-title">🏛️ 佘辉主义档案大楼 · 栏目：</span>
+        <button class="subnav-tab active" onclick="ShefaApp.towerSection('tower')">佘辉官方列传</button>
+        <button class="subnav-tab" onclick="ShefaApp.towerSection('gallery')">奋斗史画廊</button>
+        <button class="subnav-tab" onclick="ShefaApp.towerSection('map')">国土地图</button>
+        <button class="subnav-tab" onclick="ShefaApp.towerSection('scriptures')">佘辉典籍</button>
+        <button class="subnav-tab" onclick="ShefaApp.towerSection('history')">历史资料库</button>
+        <button class="subnav-tab" onclick="ShefaApp.towerSection('si_official')">理学冬反动集团</button>
+      </div>
+      <div id="tower-container"></div>
+    </main>
+
+    <!-- 奋斗史/地图/典籍/历史 作为大楼子栏目（原面板保留，顶部注入返回条） -->
+    <main id="panel-gallery" class="tab-panel">
+      <div class="subnav-bar"><button class="subnav-tab" onclick="ShefaApp.switchTab('tower')">← 返回佘辉主义档案大楼</button></div>
+      <div class="card">
+        <div class="card-title">
+          <span>🖼️ 《佘辉主义奋斗史》官方木刻视觉画廊（共 20 幅全高清真图）</span>
+          <button class="btn btn-sm" onclick="ShefaApp.openWorkshop()">导入自定义图片替换</button>
+        </div>
+        <div class="gallery-grid" id="gallery-grid"></div>
+      </div>
+    </main>
+
+    <main id="panel-map" class="tab-panel">
+      <div class="subnav-bar"><button class="subnav-tab" onclick="ShefaApp.switchTab('tower')">← 返回佘辉主义档案大楼</button></div>
+      <div class="card">
+        <div class="card-title">
+          <span>🗺️ 光辉国（the Flash State）国土全图 · 16 大垂直分区（Zone A–Q）</span>
+          <span class="tag">广东佛山原点 0.1 km² · 垂直海拔 -1,000,000m 至 +1,000,000m</span>
+        </div>
+        <div id="map-panel-content"></div>
+      </div>
+    </main>
+
+    <main id="panel-scriptures" class="tab-panel">
+      <div class="subnav-bar"><button class="subnav-tab" onclick="ShefaApp.switchTab('tower')">← 返回佘辉主义档案大楼</button></div>
+      <div class="card">
+        <div class="card-title">
+          <span>📖 《佘辉典籍》官方文献总库</span>
+          <span class="tag" id="scripture-stats">加载中...</span>
+        </div>
+        <div class="scripture-layout">
+          <div class="scripture-list" id="scripture-list"></div>
+          <div class="scripture-reader" id="scripture-reader"></div>
+        </div>
+      </div>
+    </main>
+
+    <main id="panel-history" class="tab-panel">
+      <div class="subnav-bar"><button class="subnav-tab" onclick="ShefaApp.switchTab('tower')">← 返回佘辉主义档案大楼</button></div>
+      <div class="card">
+        <div class="card-title">
+          <span>🕰️ 《光辉国历史资料库（编年史）》</span>
+          <span class="tag" id="history-stats">公元前 2000 年 → 公元 2077 年佘历元年 → 泛佘历 125 年终结与纯佘历降临</span>
+        </div>
+        <div class="scripture-layout">
+          <div class="scripture-list" id="history-list"></div>
+          <div class="scripture-reader" id="history-reader"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 模块：理学冬反动集团（档案大楼子栏目） -->
+    <main id="panel-si_official" class="tab-panel">
+      <div class="subnav-bar"><button class="subnav-tab" onclick="ShefaApp.switchTab('tower')">← 返回佘辉主义档案大楼</button></div>
+      <div id="si-official-container"></div>
+    </main>
+
+    <!-- 模块 4：人类软流层据点（栏目：绝密卷宗 / 人类英雄传记 / 编纂者名录 / 民主卫士们） -->
+    <main id="panel-classified" class="tab-panel">
+      <div class="subnav-bar" id="classified-subnav">
+        <span class="subnav-title">🔐 人类软流层据点 · 栏目：</span>
+        <button class="subnav-tab" onclick="ShefaApp.classifiedSection('vault')">绝密卷宗</button>
+        <button class="subnav-tab" onclick="ShefaApp.classifiedSection('heroes')">人类英雄传记</button>
+        <button class="subnav-tab" onclick="ShefaApp.classifiedSection('compilers')">编纂者名录</button>
+        <button class="subnav-tab" onclick="ShefaApp.classifiedSection('democrats')">民主卫士们</button>
+      </div>
+      <div id="classified-container"></div>
+      <div id="heroes-container" style="display:none"></div>
+      <div id="compilers-container" style="display:none"></div>
+      <div id="democrats-container" style="display:none"></div>
+    </main>
+  </div>
+
+  <!-- 全局浮层通知（成就解锁 / 事件反馈） -->
+  <div class="ce-toast-layer" id="toast-layer"></div>
+
+  <!-- 全局通用弹窗 -->
+  <div class="modal-overlay" id="global-modal">
+    <div class="modal-box" id="global-modal-box">
+      <button class="modal-close" onclick="ShefaApp.closeModal()">✕ 关闭</button>
+      <h2 id="global-modal-title"></h2>
+      <div id="global-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 悬浮举报按钮（5.12） -->
+  <button class="report-fab" onclick="ShefaApp.openReportModal()" title="举报身边低效构件">📞 举报</button>
+
+  <!-- 无声警报（5.12） -->
+  <div id="idle-alarm" class="idle-alarm">
+    <div class="idle-alarm-inner">
+      <div style="font-size:13px;color:var(--status-warning);margin-bottom:6px">⚠ 检测到思维停滞</div>
+      <div style="font-size:12.5px;color:var(--muted-foreground);margin-bottom:14px">系统已记录本次停滞。是否接受即时校准？</div>
+      <div style="display:flex;gap:8px;justify-content:center">
+        <button class="btn btn-sm" onclick="ShefaApp.resolveIdle('accept')">接受校准</button>
+        <button class="btn btn-sm btn-primary" onclick="ShefaApp.resolveIdle('doing')">正在校准中</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 国家标志侧边抽屉（5.10） -->
+  <button id="state-symbol-tab" class="state-symbol-tab" onclick="ShefaApp.toggleStateSymbols()" title="光辉国国家标志">🏛️<br>国<br>家<br>标<br>志</button>
+  <div id="state-symbol-drawer" class="state-symbol-drawer">
+    <div class="ssd-head">
+      <strong>🏛️ 光辉国 · 国家标志</strong>
+      <button class="btn btn-sm" onclick="ShefaApp.toggleStateSymbols()">✕ 收起</button>
+    </div>
+    <div class="ssd-body" id="state-symbol-body"></div>
+  </div>
+
+  <!-- 离线直读脚本加载顺序：零 fetch 跨域依赖，双击 index.html 即刻运行 -->
+  <script src="js/profile.js"></script>
+  <script src="js/option_shuffle.js"></script>
+  <script src="js/passport_art.js"></script>
+  <script src="js/achievements.js"></script>
+  <script src="js/clues.js"></script>
+  <script src="js/value_boost.js"></script>
+  <script src="js/admin_panel.js"></script>
+  <script src="js/scriptures.js"></script>
+  <script src="js/history.js"></script>
+  <script src="js/human_classified.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/battle_questions.js"></script>
+  <script src="js/biographies.js"></script>
+  <script src="js/leader_quotes.js"></script>
+  <script src="js/compilers.js"></script>
+  <script src="js/second_international.js"></script>
+  <script src="js/identity.js"></script>
+  <script src="js/identity_cards.js"></script>
+  <script src="js/tts.js"></script>
+  <script src="js/election_data.js"></script>
+  <script src="js/count_notices.js"></script>
+  <script src="js/election_history.js"></script>
+  <script src="js/vpn_content.js"></script>
+  <script src="js/vpn_economy.js"></script>
+  <script src="js/count-engine.js"></script>
+  <script src="js/election_recap.js"></script>
+  <script src="js/time_travel.js"></script>
+  <script src="js/time_dialogues.js"></script>
+  <script src="js/era_backgrounds.js"></script>
+  <script src="js/time_ui.js"></script>
+  <script src="js/vpn.js"></script>
+  <script src="js/game-v4.js"></script>
+  <script src="js/glyph-erosion.js"></script>
+  <script src="js/game-v2.js"></script>
+  <script src="js/game-v3.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/zh-toggle.js"></script>
+</body>
+</html>

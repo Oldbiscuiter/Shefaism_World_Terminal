@@ -1,0 +1,116 @@
+{
+  "dlc_version": "5.0-GreatWar119-Ultimate",
+  "title": "泛佘历 119–125 年：人佘大决战",
+  "name_overrides": {
+    "BIO-S06": { "zh": "棕同学", "en": "Zong She", "prev_en": "Classmate Zong" },
+    "BIO-H13": { "zh": "滕亥雕", "en": "Teng Diu", "prev_en": "Teng Haidiao" }
+  },
+  "lore_locks": {
+    "war_trigger_date": "118.12.31",
+    "war_trigger_martyr": "滕亥雕（Teng Diu，海事特别行政区长官兼外交官，遇害于外交大厦）",
+    "she_light_executor": "棕同学（Zong She，原人类卧底，皈依24小时工作制，流水名举荐，124.12.35宣布并执行佘光计划）",
+    "immortal_pre_panshe_humans": ["理学冬", "白开复", "班玄穹", "姚薇", "寮宇"],
+    "she_sam_tong_council": {
+      "first": ["蛇光辉", "白开复", "班玄穹", "姚薇", "蛇宇(寮宇)"],
+      "second": ["理学冬", "班玄穹", "姚薇", "蛇宇(121年后废姓改寮宇)", "滕亥雕(Teng Diu,实职常委·外交大厦殉职)"],
+      "second_honorary": { "chairman": "蛇光辉(名誉主席·虚职)", "vice": "白开复(名誉副主席·虚职)" },
+      "third_current": ["蛇光辉", "白开复", "佘丽", "佘头老", "葡金"],
+      "sixth_seat_goal": "玩家以纯佘99.99%成为现任第三届之后的第六常委"
+    },
+    "recruited_by_lixuedong_to_human": ["班玄穹", "姚薇", "寮宇"],
+    "refused_recruitment_loyal_to_she": ["白开复"],
+    "third_international_five": ["蛇光辉", "白开复", "佘丽", "佘头老", "葡金"],
+    "authority_source": "档案库/佘心堂三届年表_权威源.md"
+  },
+  "spectrum_population": {
+    "initial_total": 100000000,
+    "H1_explicit_human": 20000000,
+    "H2_implicit_human": 25000000,
+    "C_chaos_buffer": 28000000,
+    "S2_implicit_she": 20000000,
+    "S1_explicit_she": 7000000,
+    "max_cumulative_casualties": 60000000,
+    "chaos_depletion_threshold": 5000000
+  },
+  "dreamcore_systems": {
+    "bgm_synth_enabled": true,
+    "chip_fog_fake_report": {
+      "enabled": true,
+      "inflation_range": [0.10, 0.25],
+      "reveal_trigger": ["battle_05_mind_read", "action_loyalty_audit"]
+    },
+    "glyph_erosion_thresholds": {
+      "yu_to_she_flicker": 0.30,
+      "button_text_corrupt": 0.55,
+      "concrete_watermark_and_lag": 0.75
+    },
+    "radio_ticker": {
+      "active_hosts": ["麦芒", "七号五", "鳌祖卡"],
+      "static_silence_date": "124.03",
+      "final_broadcast_date": "124.12"
+    },
+    "illegal_calendar": {
+      "daily_mode_start": "124.12.01",
+      "anomaly_start": "124.12.32",
+      "buttons_locked_per_day": 2,
+      "forced_end_date": "124.12.35",
+      "final_button_text": "接受佘光普照",
+      "executor": "棕同学（Zong She）"
+    },
+    "fallen_hero_relics": [
+      { "hero": "滕亥雕", "en": "Teng Diu", "relic": "外交大厦残章", "unlock": "119.01", "effect": "祭旗纪念：将一批 H2 拉入 H1 并稳固士气" },
+      { "hero": "理学冬", "relic": "断裂的游标卡尺", "unlock": "battle_08_end", "effect": "失去 GDP 基建增益，无芯者剥离代价减半" },
+      { "hero": "麦芒", "relic": "滚烫的红色推杆", "unlock": "battle_09_end", "effect": "电台死寂，人类每月自然士气衰减降低 30%" },
+      { "hero": "海兰余", "relic": "最后一笔出头", "unlock": "battle_09_end", "effect": "锁定 H1 不低于 100 万，免疫字形侵蚀" }
+    ]
+  },
+  "timeline_rules": {
+    "start_date": "119.01",
+    "she_guangming_latest_exit": "123.02",
+    "she_exit_buff_multiplier": 1.35,
+    "final_deadline": "124.12.35"
+  },
+  "battle_system": {
+    "questions_per_battle": 5,
+    "options_per_question": 4,
+    "seconds_per_question": 15,
+    "total_seconds_per_battle": 75,
+    "total_combinations": 1024,
+    "human_outcome_distribution": {
+      "extremely_favorable_max": 19,
+      "very_favorable": 121,
+      "moderately_favorable": 200,
+      "unfavorable": 684
+    },
+    "battles": [
+      { "id": "WAR-01", "date": "119.02", "theme": "AI 佘化与算力攻防战" },
+      { "id": "WAR-02", "date": "119.10", "theme": "生存意义之战" },
+      { "id": "WAR-03", "date": "120.04", "theme": "人心与佘心之战" },
+      { "id": "WAR-04", "date": "120.12", "theme": "人类的白色恐怖" },
+      { "id": "WAR-05", "date": "121.05", "theme": "读人心术与读佘心术" },
+      { "id": "WAR-06", "date": "122.01", "theme": "触与感之战" },
+      { "id": "WAR-07", "date": "122.12", "theme": "伪装之战" },
+      { "id": "WAR-08", "date": "123.08", "theme": "硕学与国学之战" },
+      { "id": "WAR-09", "date": "124.03", "theme": "感性、理性与佘性之战" },
+      { "id": "WAR-10", "date": "124.12", "theme": "人性的余晖对战永恒的佘辉" }
+    ]
+  },
+  "action_pools": {
+    "human": [
+      "纪念滕亥雕（Teng Diu）", "反 AI 戒断与真实社交", "硕学物理奇观基建", "秘密防锈维保",
+      "「人类之声」战时广播", "国际纵队跨区驰援", "「无芯者」强制剥离手术", "「人之声」诗歌绘画动员",
+      "丰志铭战时戒严令", "歪歪猪伪装渗透赌博", "「余字」全境决死总反攻"
+    ],
+    "she": [
+      "Zong She · 24小时工作制辩护", "芯片底层 AI 佘化", "佘丽语言宣传战", "白开复 GDP 财政放血",
+      "读佘心术曝光资产外逃", "百年静默锈蚀共振", "佘金鹏无痛高压清剿", "葡金挑动内乱与屠戮",
+      "佘头老 1.1亿梦魇威慑", "出车前0步陷阱翻窗", "全面推行佘有制与佘光计划"
+    ]
+  },
+  "victory_rules": {
+    "she_pre_exit_never_loses": true,
+    "she_instant_win_threshold": 0.90,
+    "human_only_win": "人性光芒计划：出车后 124.12.34 前 H1/存活 ≥ 0.90",
+    "final_forced_loss": "124.12.35 全屏「接受佘光普照」"
+  }
+}

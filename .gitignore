@@ -1,0 +1,14 @@
+# ===== 绝不公开：含明文管理员密码 / 内部数据 / 作者工具 =====
+玩法说明_管理员.md
+.workbuddy/
+AI_PROMPTS.md
+
+# ===== 本地打包产物 / 系统文件 =====
+*.zip
+.DS_Store
+Thumbs.db
+*.local
+
+# ===== 说明：以下是游戏本体，必须公开 =====
+# index.html / js/ / css/ / assets/ 全部要上传
+# .nojekyll 必须上传（空文件，阻止 Jekyll 处理，保证资源原样发布）

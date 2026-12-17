@@ -1,0 +1,138 @@
+/* ==========================================================================
+   Shefaism 5.0 · dreamcore.css
+   字形侵蚀 / 五态光谱 / 人类之声电台条 / 非法日历过曝脉冲
+   ========================================================================== */
+
+/* ---------- 五态光谱条 ---------- */
+.v4-spectrum {
+  display: flex;
+  width: 100%;
+  height: 42px;
+  border: 1px solid var(--green-border, #1e5631);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+.v4-seg {
+  min-width: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: width 0.4s ease;
+  border-right: 1px solid rgba(0, 0, 0, 0.35);
+}
+.v4-seg span { overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
+.v4-h1 { background: #34d399; color: #041209; }
+.v4-h2 { background: #10b981; color: #041209; }
+.v4-c  { background: #6b7280; color: #eaf2ea; }
+.v4-s2 { background: #166534; color: #eaf2ea; }
+.v4-s1 { background: #084c24; color: #eaf2ea; border-right: none; }
+
+/* ---------- 人类之声电台条 ---------- */
+.v4-radio {
+  background: #020a05;
+  border: 1px solid var(--green-border, #1e5631);
+  border-left: 3px solid var(--green-bright, #34d399);
+  padding: 10px 12px;
+  font-family: var(--font-mono, monospace);
+  font-size: 12.5px;
+  color: var(--green-bright, #34d399);
+  line-height: 1.7;
+  letter-spacing: 0.5px;
+  position: relative;
+  overflow: hidden;
+}
+.v4-radio::before {
+  content: "◉ ON AIR";
+  display: block;
+  font-size: 10px;
+  color: var(--ink-dim, #5c826b);
+  margin-bottom: 4px;
+  letter-spacing: 2px;
+}
+
+/* ---------- 战役面板 ---------- */
+.v4-battle { border-color: #b91c1c !important; }
+.v4-battle .card-title span:first-child { color: #fca5a5 !important; }
+.v4-q { padding: 8px 0; border-bottom: 1px dashed var(--green-border, #1e5631); }
+
+/* ==========================================================================
+   字形侵蚀：随显性佘性 S1 升高，界面文本被「佘」污染
+   ========================================================================== */
+
+/* 30%：余字闪烁，出头一笔时隐时现 */
+body.glyph-1 .yu-char {
+  animation: yuFlicker 2.4s infinite steps(1);
+}
+@keyframes yuFlicker {
+  0%, 78% { opacity: 1; }
+  80%, 88% { opacity: 0.25; text-shadow: 1px 0 0 var(--green-bright, #34d399); }
+  90%, 100% { opacity: 1; }
+}
+
+/* 55%：人类按钮文案被佘丽篡改（闪烁） */
+body.glyph-2 .v4-human-action .action-label::after {
+  content: attr(data-corrupt);
+  position: absolute;
+  left: 0; top: 0;
+  color: #f87171;
+  opacity: 0;
+  pointer-events: none;
+  animation: corruptBlink 3s infinite steps(1);
+}
+@keyframes corruptBlink {
+  0%, 90% { opacity: 0; }
+  92%, 96% { opacity: 0.9; }
+  98%, 100% { opacity: 0; }
+}
+
+/* 75%：混凝土网格水印 + 悬停电阻卡顿 */
+body.glyph-3::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image:
+    linear-gradient(rgba(52, 211, 153, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(52, 211, 153, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+body.glyph-3 .v4-human-action {
+  transition: transform 0.45s ease-out !important;
+}
+body.glyph-3 .v4-human-action:hover {
+  transform: translate(1px, -1px);
+}
+
+/* ---------- 非法日历过曝脉冲 ---------- */
+body.illegal-calendar .mole-core {
+  animation: overexpose 1.6s infinite ease-in-out;
+}
+@keyframes overexpose {
+  0%, 100% { box-shadow: 0 0 40px rgba(52, 211, 153, 0.2); }
+  50% { box-shadow: 0 0 120px rgba(52, 211, 153, 0.55), inset 0 0 80px rgba(52, 211, 153, 0.3); }
+}
+body.illegal-calendar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  box-shadow: inset 0 0 120px rgba(52, 211, 153, 0.25);
+  animation: edgePulse 1.8s infinite ease-in-out;
+}
+@keyframes edgePulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.glyph-1 .yu-char,
+  body.glyph-2 .v4-human-action .action-label::after,
+  body.illegal-calendar .mole-core,
+  body.illegal-calendar::after { animation: none !important; }
+}
