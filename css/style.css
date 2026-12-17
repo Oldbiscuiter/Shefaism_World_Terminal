@@ -2103,3 +2103,9 @@ body.she-flash::before { content: ""; position: fixed; inset: 0; z-index: 999; b
 .vp-council-row span { color:var(--ink-dim); font-size:11px; }
 .vp-council-row.lead { background:rgba(253,230,138,.1); border-color:#fde68a; }
 .vp-council-row.lead b { color:#fde68a; }
+
+/* 5.55 VPN首页右列：国家标志 + 今日头条 上下堆叠，两列高度协调 */
+.vpn-home-right { display:flex; flex-direction:column; gap:14px; }
+.vpn-home-right .vpn-nation-card, .vpn-home-right .vpn-headline-card { margin:0; }
+.vpn-headline-card h2 { font-size:15px; }
+.vpn-headline-card .vpn-news-card { padding:9px 12px; font-size:12.5px; }

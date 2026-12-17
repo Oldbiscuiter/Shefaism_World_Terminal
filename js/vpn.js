@@ -428,6 +428,14 @@ window.VPN = (function () {
     </div>`;
   }
 
+  // 今日头条卡片（5.55：移入首页右列、国家标志下方，使两列高度协调）
+  function headlineCardHTML() {
+    return `<div class="vpn-section vpn-headline-card"><h2>🔥 今日头条</h2>
+      ${((window.VPN_CONTENT && window.VPN_CONTENT.headline) || []).slice(0, 5).map(x => `<div class="vpn-news-card" onclick="VPN.readArticle('headline','${x.id}')"><b>${x.title}</b><span>阅读 ›</span></div>`).join("")}
+      <div style="text-align:center;margin-top:10px"><button class="vpn-nav" style="border:1px solid #4dd0ff;padding:6px 14px;border-radius:14px;background:none;color:#0a3d6e;cursor:pointer" onclick="VPN.go('news')">更多新闻 ›</button></div>
+    </div>`;
+  }
+
   function pageHome() {
     return `<div class="vpn-hero">
       <div class="vpn-hero-slogan">人 性 光 辉 · 科 技 永 生</div>
@@ -437,12 +445,11 @@ window.VPN = (function () {
         <div><b>100%</b><span>公民投票率</span></div><div><b>∞</b><span>生命之可能</span></div>
       </div>
       <div class="vpn-cta"><button onclick="VPN.go('election')">参与议会选举 ›</button><button onclick="VPN.go('chip')">了解生命科技 ›</button></div>
-      <div class="vpn-home-duo"><div>${vpnSeatsHTML()}</div><div>${nationCardHTML()}</div></div>
+      <div class="vpn-home-duo">
+        <div>${vpnSeatsHTML()}</div>
+        <div class="vpn-home-right">${nationCardHTML()}${headlineCardHTML()}</div>
+      </div>
       <div class="vw-grid">${widgetHappiness()}${widgetWeather()}${widgetChatbot()}</div>
-    </div>
-    <div class="vpn-section"><h2>🔥 今日头条</h2>
-      ${((window.VPN_CONTENT && window.VPN_CONTENT.headline) || []).slice(0, 5).map(x => `<div class="vpn-news-card" onclick="VPN.readArticle('headline','${x.id}')"><b>${x.title}</b><span>阅读 ›</span></div>`).join("")}
-      <div style="text-align:center;margin-top:10px"><button class="vpn-nav" style="border:1px solid #4dd0ff;padding:6px 14px;border-radius:14px;background:none;color:#0a3d6e;cursor:pointer" onclick="VPN.go('news')">更多新闻 ›</button></div>
     </div>`;
   }
 
