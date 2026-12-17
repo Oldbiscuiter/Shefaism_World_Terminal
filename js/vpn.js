@@ -463,8 +463,9 @@ window.VPN = (function () {
   // 阶段①：宣传
   function electionCampaign() {
     const e = ensureElection();
-    const facts = e.factions || FACTIONS;
-    const q = e.sheQual || (window.ElectionData ? ElectionData.getSheQualification() : { qualified: false });
+    const d = e.election; // 数据实际存在 s.election 下
+    const facts = d.factions || FACTIONS;
+    const q = d.sheQual || (window.ElectionData ? ElectionData.getSheQualification() : { qualified: false });
     const qualBox = q.qualified
       ? `<div class="vpn-qual ok">✅ 佘党参选资格：<b>已获得</b> —— 你已通关佘历时代，成为佘党领袖。本届佘党候选人即为你本人：<b>${q.playerName || "本构件"}</b>。</div>`
       : `<div class="vpn-qual no">🔒 佘党参选资格：<b>未获得</b> —— 通关外交部·时空署任意佘历时代即可成为佘党领袖，亲自进入候选人池。本届佘党由资料库候选人出战。</div>`;
@@ -488,8 +489,9 @@ window.VPN = (function () {
   // 阶段②：投票（两票制）
   function electionVote() {
     const e = ensureElection();
-    const council = e.council || [];
-    const facts = e.factions || FACTIONS;
+    const d = e.election; // 数据实际存在 s.election 下
+    const council = d.council || [];
+    const facts = d.factions || FACTIONS;
     return `<div class="vpn-section">
       <h2>🗳️ 议会选举 · 阶段 ② 投票</h2>
       <p class="vpn-note">您有两票：一票选政党（六党），一票选常委候选人（10 选 4）。理学冬阁下为终身议长，不参与竞选。</p>

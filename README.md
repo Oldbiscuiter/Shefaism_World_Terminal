@@ -6,6 +6,12 @@
 
 
 
+
+## 5.50 修订内容（常委候选空白真根因修复）
+- 真根因:electionCampaign/electionVote里ensureElection()返回的是整个存档s,但代码读s.elections顶层字段(e.factions/e.council/e.sheQual)——这些字段根本不存在→factions回退旧FACTIONS(5党)、council=[]→常委候选空白、无法投票。5.48只修了ensureElection重建逻辑,没修这个字段读取错误,所以bug仍在。
+- 修复:两个函数开头const d=e.election,改用d.factions/d.council/d.sheQual。electionCount(e)与castBallot/concludeElection本就用对字段,无需改。
+- 验证:真实DOM渲染7项全过(新进入6党+10常委、老存档重建6党+10常委、宣传页6党+资格)、38模块0冲突。
+
 ## 5.49 修订内容（刷新后留在当前界面）
 - switchTab把tabId存入ProfileStore(shefaism_current_tab,按身份隔离);init末尾restoreView恢复主站tab(访客受限tab跳过、切底层panel不影响上方序弹窗)。
 - VPN层:已激活且上次active=true时恢复vpn-on显示并render;唱票中(stage=count)刷新回退vote页重开(进度无法跨刷新)。序弹窗开着时监听shefaism:modalclosed延后恢复,closeModal派发该事件。
