@@ -436,10 +436,38 @@ window.ShefaApp = (function () {
     document.querySelectorAll(".anthem-line").forEach(el => el.classList.remove("singing"));
   }
 
-  // 现任第三国际常委（含 V2 佘阵营胜利后留名）
+  // 现任第三国际常委（含 V2 留名 + V3 三票改选）
+  // 规则：领袖蛇光辉永久占顶席；其余席位由 V3 三票选举按票数当选者决定；未选举时用默认五席。
   function currentCouncil() {
     const d = window.SHEFAISM_DATA || {};
     const base = (d.councilHistory && d.councilHistory.third && d.councilHistory.third.members) || ["蛇光辉", "白开复", "佘丽", "佘头老", "葡金"];
+    const LEADER = "蛇光辉";
+
+    // V3 三票选举结果（ElectionHistory，与 renderHome 同源）：领袖固定顶席 + 按票数当选的前4席
+    let elected = [];
+    try {
+      const v3cur = window.ElectionHistory ? ElectionHistory.current("v3") : null;
+      if (v3cur && Array.isArray(v3cur.elected)) elected = v3cur.elected.filter(Boolean);
+    } catch (e) {}
+    if (!elected.length) {
+      // 兜底：直接从 V3 存档读 v3Result
+      try {
+        const raw = ProfileStore.get("shefaism514_v3_save");
+        const s = raw ? JSON.parse(raw) : null;
+        if (s && s.v3Result && Array.isArray(s.v3Result.elected)) elected = s.v3Result.elected.filter(Boolean);
+      } catch (e) {}
+    }
+    if (elected.length) {
+      const list = [LEADER];
+      elected.forEach(n => { const name = String(n).replace(/（.*?）/g, "").trim(); if (name && name !== LEADER && list.indexOf(name) < 0) list.push(name); });
+      // V2 留名仍可追加为第六席
+      let extra = null;
+      try { extra = ProfileStore.get("shefaism_council_winner"); } catch (e) {}
+      if (extra && list.indexOf(extra) < 0) list.push(extra + "（第六席·新晋）");
+      return list;
+    }
+
+    // 未选举：默认五席 + V2 留名
     let extra = null;
     try { extra = ProfileStore.get("shefaism_council_winner"); } catch (e) {}
     return extra ? base.concat(extra + "（第六席·新晋）") : base.slice();
@@ -894,9 +922,9 @@ ${p.doctrine}
       </div>
 
       <div class="card home-section">
-        <div class="card-title"><span>🏛️ 佘心堂 · 现任常委名录（第三国际）</span><span class="tag" id="council-seat-tag">${currentCouncil().length} 席 · 现任</span></div>
+        <div class="card-title"><span>🏛️ 佘心堂 · 现任常委名录（第三国际）</span><span class="tag" id="council-seat-tag">${currentCouncil().length} 席 · ${(window.ElectionHistory && ElectionHistory.current("v3")) ? "本届改选" : "现任"}</span></div>
         <p style="font-size:12.5px;color:var(--ink-muted);margin-bottom:12px;line-height:1.7">
-          佘心堂为光辉国最高非人决策中枢。以下为<strong>现任常委</strong>——以实际名单为准，若在 V2.0 基层人佘斗争中以佘阵营获胜并满足条件，你的名字将被永久刻入本届常委名录。
+          佘心堂为光辉国最高非人决策中枢。领袖<strong>蛇光辉</strong>永久居顶席，其余席位由<strong>三票选举</strong>按唱票票数选出；完成三票选举后，本名录即时更新为本届当选名单。若在 V2.0 基层人佘斗争中以佘阵营获胜，你的名字可再刻入第六席。
         </p>
         <div id="current-council">${currentCouncilRow()}</div>
         <details class="home-past-council">

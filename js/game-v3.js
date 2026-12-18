@@ -159,6 +159,10 @@ window.GameV3 = (function () {
     if (window.ElectionHistory) ElectionHistory.record("v3", { seats, elected });
     // 存一份结果供结果页展示
     if (state) { state.v3Result = { seats, elected }; save(); }
+    // 三票改选后即时刷新首页「现任常委名录」（领袖固定顶席 + 本届当选者）
+    if (window.ShefaApp && typeof ShefaApp.renderHome === "function") {
+      try { ShefaApp.renderHome(); } catch (e) {}
+    }
   }
 
   function showOpeningEgg() {
