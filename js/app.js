@@ -1068,28 +1068,35 @@ ${a.significance}
     );
   }
 
-  // 首页四项实时统计
-  let homeStatsTimer = null;
+  // 首页四项实时统计（四项各自独立随机跳动，互不联动）
+  let homeStatsGen = 0; // 代际令牌：递增即让上一代所有递归链自然停止
   let towerHeightBase = 1000000.0;
   let purityBase = 98.0;
   let lightBase = 20.0;
   let traitorsBase = 39;
-  // 随机增量工具：返回 [min,max] 间的随机数（保留指定小数位由调用方处理）
+  // 随机工具：randRange 返回 [min,max] 的随机数；nextGap 返回 1~3 秒的随机间隔
   const randRange = (min, max) => min + Math.random() * (max - min);
+  const nextGap = () => 1000 + Math.floor(Math.random() * 2001); // 1000~3000ms
+  function clearHomeStatsTimers() { homeStatsGen += 1; }
   function startTowerHeightTicker() {
-    if (homeStatsTimer) clearInterval(homeStatsTimer);
-    let tick = 0;
-    homeStatsTimer = setInterval(() => {
-      tick += 1;
-      // 主体思想塔：每秒随机 +0.05 ~ 3 米（剪影同步生长）
+    clearHomeStatsTimers();
+    const gen = homeStatsGen;
+    let towerTick = 0;
+    // 主体思想塔：随机 1~3 秒跳一次，每次 +0.05 ~ 3 米（剪影同步生长）
+    const tickTower = () => {
+      if (gen !== homeStatsGen) return;
       const towerEl = document.getElementById("tower-height");
       if (towerEl) {
         towerHeightBase += randRange(0.05, 3);
         towerEl.textContent = towerHeightBase.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " m";
         const tv = document.getElementById("tower-viz-line");
-        if (tv) tv.style.height = Math.min(100, 30 + (tick % 70)) + "%";
+        if (tv) tv.style.height = Math.min(100, 30 + (towerTick++ % 70)) + "%";
       }
-      // 纯佘思想普及率：98% 起，每秒随机 +0.0001% ~ 0.0004%，顶格 99.9999%（进度条同步）
+      setTimeout(tickTower, nextGap());
+    };
+    // 纯佘思想普及率：98% 起，随机 1~3 秒跳一次，每次 +0.0001% ~ 0.0004%，顶格 99.9999%
+    const tickPurity = () => {
+      if (gen !== homeStatsGen) return;
       const purityEl = document.getElementById("stat-purity");
       if (purityEl) {
         purityBase = Math.min(99.9999, purityBase + randRange(0.0001, 0.0004));
@@ -1097,7 +1104,11 @@ ${a.significance}
         const fill = document.getElementById("purity-fill");
         if (fill) fill.style.width = purityBase + "%";
       }
-      // 世界佘光进程：20% 起，每秒随机 +0.005% ~ 0.02%，定格 99.99%（地图逐格点亮）
+      setTimeout(tickPurity, nextGap());
+    };
+    // 世界佘光进程：20% 起，随机 1~3 秒跳一次，每次 +0.005% ~ 0.02%，定格 99.99%
+    const tickLight = () => {
+      if (gen !== homeStatsGen) return;
       const lightEl = document.getElementById("stat-light");
       if (lightEl) {
         lightBase = Math.min(99.99, lightBase + randRange(0.005, 0.02));
@@ -1108,21 +1119,29 @@ ${a.significance}
           Array.from(map.children).forEach((c, i) => c.classList.toggle("lit", i < lit));
         }
       }
-      // 本日查处叛徒数：39 起，每秒随机 +1 ~ 15，顶格 3927（翻页 + 计数条）
-      {
-        const trEl = document.getElementById("stat-traitors");
-        if (trEl) {
-          const prev = traitorsBase;
-          traitorsBase = Math.min(3927, traitorsBase + Math.floor(randRange(1, 16)));
-          if (prev !== traitorsBase) {
-            trEl.textContent = traitorsBase.toLocaleString("en-US");
-            trEl.classList.remove("flip"); void trEl.offsetWidth; trEl.classList.add("flip"); if (window.ShefaAudio) ShefaAudio.tick();
-            const tally = document.getElementById("traitor-tally");
-            if (tally) tally.textContent = "▮".repeat(Math.min(10, 1 + Math.floor((traitorsBase - 39) / 392))) + "▯".repeat(Math.max(0, 9 - Math.floor((traitorsBase - 39) / 392)));
-          }
+      setTimeout(tickLight, nextGap());
+    };
+    // 本日查处叛徒数：39 起，随机 1~3 秒跳一次，每次 +1 ~ 15，顶格 3927
+    const tickTraitors = () => {
+      if (gen !== homeStatsGen) return;
+      const trEl = document.getElementById("stat-traitors");
+      if (trEl) {
+        const prev = traitorsBase;
+        traitorsBase = Math.min(3927, traitorsBase + Math.floor(randRange(1, 16)));
+        if (prev !== traitorsBase) {
+          trEl.textContent = traitorsBase.toLocaleString("en-US");
+          trEl.classList.remove("flip"); void trEl.offsetWidth; trEl.classList.add("flip"); if (window.ShefaAudio) ShefaAudio.tick();
+          const tally = document.getElementById("traitor-tally");
+          if (tally) tally.textContent = "▮".repeat(Math.min(10, 1 + Math.floor((traitorsBase - 39) / 392))) + "▯".repeat(Math.max(0, 9 - Math.floor((traitorsBase - 39) / 392)));
         }
       }
-    }, 1000);
+      setTimeout(tickTraitors, nextGap());
+    };
+    // 四项各自错开首次跳动，进一步避免联动
+    setTimeout(tickTower, nextGap());
+    setTimeout(tickPurity, nextGap());
+    setTimeout(tickLight, nextGap());
+    setTimeout(tickTraitors, nextGap());
   }
 
   function switchTab(tabId) {
