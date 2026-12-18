@@ -282,10 +282,23 @@ window.ShefaTTS = (function () {
     return sentences.map((s, i) => '<span class="tts-sent" data-i="' + i + '">' + esc(s) + '</span>').join("");
   }
 
+  // 本地预览 / 离线双击：下载指向本机音频文件；线上才用 Releases 地址
+  function isLocalEnv() {
+    if (typeof location === "undefined" || !location) return false;
+    const h = location.hostname || "", p = location.protocol || "";
+    return p === "file:" || h === "localhost" || h === "127.0.0.1";
+  }
+
   function refreshDownload() {
     const a = document.getElementById("tts-download");
     if (!a) return;
     if (currentId && currentId !== "preface") {
+      if (isLocalEnv()) {
+        const dir = currentColumn === "biographies" ? "assets/audio/biographies/" : "assets/audio/scriptures/";
+        a.href = dir + currentId + ".mp3";
+        a.style.display = "inline-flex";
+        return;
+      }
       const item = itemByKey(currentColumn, currentId);
       if (item && item.url) { a.href = item.url; a.style.display = "inline-flex"; return; }
     }

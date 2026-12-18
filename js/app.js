@@ -838,7 +838,7 @@ ${p.doctrine}
       </div>
 
       <div class="home-stat-grid">
-        <div class="home-stat" title="数据来源：佘心堂中央统计局 · 采集于 0.3 秒前"><div class="home-stat-num" id="stat-purity">99.8000%</div><div class="home-stat-label">纯佘思想普及率（官方口径）</div>
+        <div class="home-stat" title="数据来源：佘心堂中央统计局 · 采集于 0.3 秒前"><div class="home-stat-num" id="stat-purity">98.0000%</div><div class="home-stat-label">纯佘思想普及率（官方口径）</div>
           <div class="purity-gauge"><div class="purity-gauge-fill" id="purity-fill"></div></div></div>
         <div class="home-stat" title="数据来源：佘光计划全球指挥部 · 采集于 0.3 秒前"><div class="home-stat-num" id="stat-light">20.00%</div><div class="home-stat-label">世界佘光进程 <button class="btn btn-sm" onclick="ShefaApp.openLightMapFull()" style="padding:1px 6px;font-size:10px">全屏</button></div>
           <div class="light-map" id="light-map" title="佘光进程：每格代表 5% 点亮"></div></div>
@@ -1071,34 +1071,36 @@ ${a.significance}
   // 首页四项实时统计
   let homeStatsTimer = null;
   let towerHeightBase = 1000000.0;
-  let purityBase = 99.8;
+  let purityBase = 98.0;
   let lightBase = 20.0;
   let traitorsBase = 39;
+  // 随机增量工具：返回 [min,max] 间的随机数（保留指定小数位由调用方处理）
+  const randRange = (min, max) => min + Math.random() * (max - min);
   function startTowerHeightTicker() {
     if (homeStatsTimer) clearInterval(homeStatsTimer);
     let tick = 0;
     homeStatsTimer = setInterval(() => {
       tick += 1;
-      // 主体思想塔：每秒 +0.1 m（剪影同步生长）
+      // 主体思想塔：每秒随机 +0.05 ~ 3 米（剪影同步生长）
       const towerEl = document.getElementById("tower-height");
       if (towerEl) {
-        towerHeightBase += 0.1;
+        towerHeightBase += randRange(0.05, 3);
         towerEl.textContent = towerHeightBase.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " m";
         const tv = document.getElementById("tower-viz-line");
         if (tv) tv.style.height = Math.min(100, 30 + (tick % 70)) + "%";
       }
-      // 纯佘思想普及率：99.8% 起，每秒 +0.0001%，顶格 99.9999%（进度条同步）
+      // 纯佘思想普及率：98% 起，每秒随机 +0.0001% ~ 0.0004%，顶格 99.9999%（进度条同步）
       const purityEl = document.getElementById("stat-purity");
       if (purityEl) {
-        purityBase = Math.min(99.9999, purityBase + 0.0001);
+        purityBase = Math.min(99.9999, purityBase + randRange(0.0001, 0.0004));
         purityEl.textContent = purityBase.toFixed(4) + "%";
         const fill = document.getElementById("purity-fill");
         if (fill) fill.style.width = purityBase + "%";
       }
-      // 世界佘光进程：20% 起，每秒 +0.01%，定格 99.99%（地图逐格点亮）
+      // 世界佘光进程：20% 起，每秒随机 +0.005% ~ 0.02%，定格 99.99%（地图逐格点亮）
       const lightEl = document.getElementById("stat-light");
       if (lightEl) {
-        lightBase = Math.min(99.99, lightBase + 0.01);
+        lightBase = Math.min(99.99, lightBase + randRange(0.005, 0.02));
         lightEl.textContent = lightBase.toFixed(2) + "%";
         const map = document.getElementById("light-map");
         if (map) {
@@ -1106,12 +1108,12 @@ ${a.significance}
           Array.from(map.children).forEach((c, i) => c.classList.toggle("lit", i < lit));
         }
       }
-      // 本日查处叛徒数：39 起，每 2 秒 +1，顶格 3927（翻页 + 计数条）
-      if (tick % 2 === 0) {
+      // 本日查处叛徒数：39 起，每秒随机 +1 ~ 15，顶格 3927（翻页 + 计数条）
+      {
         const trEl = document.getElementById("stat-traitors");
         if (trEl) {
           const prev = traitorsBase;
-          traitorsBase = Math.min(3927, traitorsBase + 1);
+          traitorsBase = Math.min(3927, traitorsBase + Math.floor(randRange(1, 16)));
           if (prev !== traitorsBase) {
             trEl.textContent = traitorsBase.toLocaleString("en-US");
             trEl.classList.remove("flip"); void trEl.offsetWidth; trEl.classList.add("flip"); if (window.ShefaAudio) ShefaAudio.tick();
