@@ -7,6 +7,9 @@
 Thumbs.db
 *.local
 
+# ===== 典籍音频大文件：走 GitHub Releases，不进仓库、不撑大 Pages 站点 =====
+assets/audio/
+
 # ===== 说明：以下是游戏本体，必须公开 =====
 # index.html / js/ / css/ / assets/ 全部要上传
 # .nojekyll 必须上传（空文件，阻止 Jekyll 处理，保证资源原样发布）
