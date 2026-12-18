@@ -16,6 +16,17 @@ window.GameV4 = (function () {
     sheExitBuff: 1.35,
     humanWinThreshold: 0.90,
     sheWinThreshold: 0.90,
+    // 5.68 玩家执掌佘阵营时的难度加成（玩家是人类时完全不生效，佘AI维持原难度）
+    sheBoost: {
+      S1: 12000000,        // 起手显性佘性 700万→1200万
+      S2: 25000000,        // 起手隐性佘性 2000万→2500万
+      erodeBase: 0.075,    // 出车前月末侵蚀 0.05→0.075
+      erodeOut: 0.10,      // 出车后 0.07→0.10
+      actionMult: 1.4,     // 佘方行动转化量 ×1.4
+      winThreshold: 0.85,  // 胜利线 90%→85%
+      earlyWinRatio: 0.60, // 出车前佘性≥60% 直接提前大捷
+      aiWake: 5            // 人类AI「反AI戒断」回拉量 10→5 万/步
+    },
     finalDate: "124.12.35",
     // 移植自 V3 的步数博弈：每月随机基础步数 × 态势倍率
     apBase: [2, 3, 4],
@@ -151,13 +162,22 @@ window.GameV4 = (function () {
     const halve = state.humanHalved ? 0.5 : 1;
     const delta = base * (0.25 + 1.5 * (state.H1 / alive())) * (heroBuff || 1) * moraleMult * halve;
     state.humanHalved = false;
-    return step("C", "H2", delta) + step("H2", "H1", delta * 0.4);
+    let moved = step("C", "H2", delta) + step("H2", "H1", delta * 0.4);
+    // 5.68 兜底：中间层枯竭时直接从显性佘性池强拉，避免操作完全无反应
+    if (moved < delta * 0.15 && state.S1 > 0) moved += step("S1", "H1", Math.min(state.S1, delta * 0.6));
+    return moved;
   }
   function pullShe(base, heroBuff) {
     const mult = state.sheOut ? CFG.sheExitBuff : 1;
-    const delta = base * (0.25 + 1.5 * (state.S1 / alive())) * (heroBuff || 1) * mult;
-    return step("C", "S2", delta) + step("S2", "S1", delta * 0.4);
+    const boostMult = state.sheBoostOn ? CFG.sheBoost.actionMult : 1;
+    const delta = base * (0.25 + 1.5 * (state.S1 / alive())) * (heroBuff || 1) * mult * boostMult;
+    let moved = step("C", "S2", delta) + step("S2", "S1", delta * 0.4);
+    // 5.68 兜底：中间层枯竭时直接从显性人性池强拉
+    if (moved < delta * 0.15 && state.H1 > 0) moved += step("H1", "S2", Math.min(state.H1, delta * 0.6));
+    return moved;
   }
+  // 5.68 佘方玩家行动转化量：加成开启时 ×1.4（仅玩家执掌佘阵营时用）
+  function sheAmt(n) { return state.sheBoostOn ? Math.round(n * CFG.sheBoost.actionMult) : n; }
   function casualty(n) {
     const extra = state.C < CFG.chaosThreshold ? 1.5 : 1;
     const d = Math.min(n * extra, CFG.maxCasualties - state.D);
@@ -202,8 +222,22 @@ window.GameV4 = (function () {
   function clearSave() { try { ProfileStore.remove(SAVE_KEY); } catch (e) {} }
 
   // ---------- 开场背景故事（进入决战前的叙事弹窗） ----------
+  let introBoostMode = "strong"; // 5.68 佘阵营难度：strong(默认) / standard
+  function setIntroBoost(mode, btn) {
+    introBoostMode = mode;
+    document.querySelectorAll(".v4-diff-btn").forEach(b => b.classList.remove("on"));
+    if (btn) btn.classList.add("on");
+  }
   function showIntro(sideChoice) {
     const side = sideChoice === "random" ? (Math.random() < 0.5 ? "human" : "佘") : (sideChoice === "human" ? "人类" : "佘");
+    const isShe = sideChoice === "she";
+    const diffBlock = isShe ? `<div style="margin-top:12px;padding:10px 12px;background:#031109;border:1px solid var(--green-border);border-radius:6px">
+        <div style="font-size:12px;color:var(--green-bright);margin-bottom:8px">佘阵营难度（仅你执掌佘阵营时生效）</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-sm v4-diff-btn ${introBoostMode === "strong" ? "on" : ""}" onclick="GameV4.setIntroBoost('strong',this)">强势 · 推荐（起手更强、佘化加速、胜利线85%）</button>
+          <button class="btn btn-sm v4-diff-btn ${introBoostMode === "standard" ? "on" : ""}" onclick="GameV4.setIntroBoost('standard',this)">标准 · 原难度（与人类局佘AI一致）</button>
+        </div>
+      </div>` : "";
     window.ShefaApp.showModal(
       "【序章 · 外交大厦的第一枪】泛佘历 118 年 12 月 31 日",
       `<div style="font-size:14px;line-height:2;color:var(--ink-white);max-height:56vh;overflow:auto;padding-right:8px">
@@ -212,16 +246,17 @@ window.GameV4 = (function () {
         <p>枪声响起的那一刻，光辉国的宣传机括把它写成了"正义第一枪"；可在无数地下收音机前，那声枪响成了人类倒计时的起点。</p>
         <p>从泛佘历 119 年到 125 年，人佘两大阵营的推演塔与算力网全面对撞。硕学宗师、语言战魔女、无芯者、潜佘死士……六年间，双方把整颗星球当成棋盘，一寸一寸地争夺着"人心"这块最后的战场。</p>
         <p style="color:var(--green-bright);margin-top:12px">如今，轮到你执掌 <strong>${side}阵营</strong>。这一枪的回声，将在你手里结束，或者继续。</p>
+        ${diffBlock}
       </div>
       <div style="margin-top:14px;text-align:right">
         <button class="btn" onclick="ShefaApp.closeModal()">再想想</button>
-        <button class="btn btn-primary" onclick="ShefaApp.closeModal();GameV4.start('${sideChoice}')">接受命运 · 进入决战</button>
+        <button class="btn btn-primary" onclick="ShefaApp.closeModal();GameV4.start('${sideChoice}',false,'${introBoostMode}')">接受命运 · 进入决战</button>
       </div>`
     );
   }
 
   // ---------- 开局 ----------
-  function start(sideChoice, fromSave) {
+  function start(sideChoice, fromSave, boostMode) {
     if (fromSave) {
       const s = load();
       if (s) {
@@ -232,12 +267,16 @@ window.GameV4 = (function () {
       }
     }
     const side = sideChoice === "random" ? (Math.random() < 0.5 ? "human" : "she") : sideChoice;
+    // 5.68 玩家执掌佘阵营时默认「强势」加成；「标准」关掉加成；玩家是人类时一律不加成
+    const boosted = side === "she" && boostMode !== "standard";
+    let S1 = CFG.initial.S1, S2 = CFG.initial.S2;
+    if (boosted) { S1 = CFG.sheBoost.S1; S2 = CFG.sheBoost.S2; }
     state = {
-      active: true, over: false, side,
+      active: true, over: false, side, sheBoostOn: boosted,
       seed: (Math.random() * 0x7fffffff) | 0,
       idx: 0, day: 0, battleNo: 0,
       H1: CFG.initial.H1, H2: CFG.initial.H2, C: CFG.initial.C,
-      S2: CFG.initial.S2, S1: CFG.initial.S1, D: 0,
+      S2: S2, S1: S1, D: 0,
       gdp: 100, morale: 100,
       baseAP: 3, apMult: 1, humanAP: 3, sheAP: 3, ap: 3, infiltrateCd: 0, actionCd: {}, lastEvent: null,
       sheOut: false, chipFogCleared: false, fogRate: 0.18,
@@ -249,6 +288,7 @@ window.GameV4 = (function () {
     clearSave();
     calcMonthlyAP();
     log(`【人佘大决战开启】你执掌：${side === "human" ? "人类阵营" : "佘阵营"}。滕亥雕（Teng Diu）已于 118.12.31 外交大厦殉职，第一枪已响。`, true);
+    if (boosted) log(`【佘帅加成·强势】起手显性佘性提升至 ${(S1/10000).toFixed(0)}万、隐性 ${(S2/10000).toFixed(0)}万；月末佘化加速、行动转化×1.4、胜利线放宽至85%、出车前60%可速胜。（玩家是人类时此加成不生效）`, true);
     log(`【步数博弈】本月基础步数 ${state.baseAP}，态势倍率 ${state.apMult}x（人 ${state.humanAP} 步 / 佘 ${state.sheAP} 步）——按双方显性占比动态裁定。`, true);
     log(`【芯片迷雾警告】人类面板 H1/H2 含芯片伪造虚高（虚报率 ${(state.fogRate * 100).toFixed(0)}%），须「无芯者剥离」或第 5 战读心揭穿。`);
     if (window.ShefaAudio) ShefaAudio.initHum();
@@ -276,16 +316,17 @@ window.GameV4 = (function () {
       { id: "audit", name: "忠诚度审计（揭穿芯片迷雾）", desc: "即时揭穿虚假报表，看到真实底牌", cost: 1, run() { state.chipFogCleared = true; state.fogRate = 0; log("【读心审计】800万「显性人类」秘密转移资产，200万早转隐性佘性——虚高水分被戳穿！", true); } }
     ] : [
       { id: "zong_defense", name: "Zong She · 24小时工作制辩护", desc: "激活Zong She Buff：C→S2→S1", cost: 1, run() { state.zongBuff = true; const n = pullShe(2400000, 1.2); log(`Zong She 辩护：${(n/10000).toFixed(0)}万被感化皈依。`, true); } },
-      { id: "ai_chip", name: "芯片底层 AI 佘化", desc: "污染 H2→C→S2，加大芯片迷雾", cost: 1, run() { step("H2", "C", 2000000); step("C", "S2", 1500000); if (!state.chipFogCleared) state.fogRate = Math.min(0.25, state.fogRate + 0.03); log("芯片底层佘化：迷雾虚报率上升。"); } },
-      { id: "language", name: "佘丽语言宣传战", desc: "S2→S1，加速字形侵蚀", cost: 1, run() { const n = step("S2", "S1", 2200000); state.glyphBoost = (state.glyphBoost||0) + 0.05; log(`佘丽语言战：${(n/10000).toFixed(0)}万转显性佘性。`, true); } },
+      { id: "ai_chip", name: "芯片底层 AI 佘化", desc: "污染 H2→C→S2，加大芯片迷雾", cost: 1, run() { step("H2", "C", sheAmt(2000000)); step("C", "S2", sheAmt(1500000)); if (!state.chipFogCleared) state.fogRate = Math.min(0.25, state.fogRate + 0.03); log("芯片底层佘化：迷雾虚报率上升。"); } },
+      { id: "language", name: "佘丽语言宣传战", desc: "S2→S1，加速字形侵蚀", cost: 1, run() { const n = step("S2", "S1", sheAmt(2200000)); state.glyphBoost = (state.glyphBoost||0) + 0.05; log(`佘丽语言战：${(n/10000).toFixed(0)}万转显性佘性。`, true); } },
       { id: "kaifu", name: "白开复 GDP 财政放血", desc: "抽干人类GDP并拉拢", cost: 2, avail: () => !state.sheOut, run() { state.gdp = Math.max(0, state.gdp - 20); const n = pullShe(1500000, 1); log(`白开复放血：GDP-20，拉拢 ${(n/10000).toFixed(0)}万。`); } },
-      { id: "mindread", name: "读佘心术曝光资产外逃", desc: "第5战后：大批H1跌落H2/C", cost: 2, avail: () => state.battleNo >= 5, run() { step("H1", "H2", 4000000); step("H2", "C", 2000000); log("读佘心术：800万高官资产外逃曝光，人类阵营动摇！", true); } },
+      { id: "mindread", name: "读佘心术曝光资产外逃", desc: "第5战后：大批H1跌落H2/C", cost: 2, avail: () => state.battleNo >= 5, run() { step("H1", "H2", sheAmt(4000000)); step("H2", "C", sheAmt(2000000)); log("读佘心术：800万高官资产外逃曝光，人类阵营动摇！", true); } },
       { id: "rust", name: "百年静默锈蚀共振", desc: "加速门锁锈蚀", cost: 2, avail: () => !state.sheOut, run() { state.rust = Math.min(100, (state.rust||0) + 15); log("静默共振：锈蚀+15%。"); } },
       { id: "kimpin", name: "佘金鹏无痛高压清剿", desc: "强行收割人口并制造高减员", cost: 2, run() { const n = pullShe(3000000, 1); const d = casualty(2000000); log(`高压清剿：收割 ${(n/10000).toFixed(0)}万，减员 ${(d/10000).toFixed(0)}万。`, true); } },
       { id: "hu_kim", name: "葡金挑动内乱与屠戮", desc: "削减人类下回合步数", cost: 2, run() { state.humanNextPenalty = 1; const d = casualty(1500000); log(`葡金内乱：人类下回合-1步，减员 ${(d/10000).toFixed(0)}万。`); } },
       { id: "shedolf", name: "佘头老 1.1亿梦魇威慑", desc: "人类本回合拉拢效率腰斩", cost: 3, run() { state.humanHalved = true; log("佘头老梦魇威慑：人类拉拢效率腰斩！", true); } },
       { id: "trap", name: "【0步陷阱】翻窗而出", desc: "点击即哲学破产判负", cost: 0, trap: true, avail: () => !state.sheOut, run() { endGame(false, "哲学根基崩塌：你沾染了人类的投机与变通，佘辉主义本体论当场破产！"); } },
-      { id: "sheyou", name: "全面推行佘有制与佘光计划", desc: "出车后专属：加速推进至124.12.35", cost: 3, avail: () => state.sheOut, run() { const n = pullShe(3500000, 1.3); log(`佘有制全面推行：${(n/10000).toFixed(0)}万归佘。`, true); } }
+      { id: "sheyou", name: "全面推行佘有制与佘光计划", desc: "出车后专属：加速推进至124.12.35", cost: 3, avail: () => state.sheOut, run() { const n = pullShe(3500000, 1.3); log(`佘有制全面推行：${(n/10000).toFixed(0)}万归佘。`, true); } },
+      { id: "tower_radiation", name: "百万米思想塔辐射", desc: "佘帅专属：耗GDP20，大范围 C→S2→S1", cost: 2, avail: () => state.sheBoostOn, run() { state.gdp = Math.max(0, state.gdp - 20); const n = step("C", "S2", sheAmt(4000000)); const m = step("S2", "S1", sheAmt(2000000)); log(`思想塔辐射：${((n+m)/10000).toFixed(0)}万归佘（GDP-20）。`, true); } }
     ];
     return pool.filter(a => !a.avail || a.avail());
   }
@@ -294,7 +335,7 @@ window.GameV4 = (function () {
   const BLOOD_CD = {
     persuade: 1, infiltrate: 2, gamble: 2, counteroffensive: 1,
     zong_defense: 1, ai_chip: 1, language: 1, kaifu: 2,
-    mindread: 2, kimpin: 2, sheyou: 1
+    mindread: 2, kimpin: 2, sheyou: 1, tower_radiation: 2
   };
   function cdLeft(id) { return (state && state.actionCd && state.actionCd[id]) || 0; }
 
@@ -343,7 +384,8 @@ window.GameV4 = (function () {
         if (state.gdp < 25) { ap -= 1; state.gdp = Math.min(150, state.gdp + 20); step("H2", "C", 800000); acts.push("硕学奇观回血"); }
         else if (state.S2 >= 2000000 && state.gdp >= 6) {
           ap -= 1; state.gdp -= 6;
-          const wake = state.lostLeader ? 5 : 10;
+          let wake = state.lostLeader ? 5 : 10;
+          if (state.sheBoostOn) wake = CFG.sheBoost.aiWake; // 5.68 玩家执掌佘时，人类AI戒断回拉减半
           step("S2", "H1", Math.min(state.S2, wake * 100000));
           acts.push("反 AI 戒断");
         } else { ap -= 1; state.gdp = Math.min(150, state.gdp + 15); acts.push("维持第二国际运转"); }
@@ -357,11 +399,24 @@ window.GameV4 = (function () {
     const prevBattle = state.battleNo;
     // 敌方按自己步数先行行动
     runAIOpponent();
-    // 月末自然演化
+    // 月末自然演化（玩家执掌佘阵营且开强势加成时加速佘化）
     let erode = state.sheOut ? 0.07 : 0.05;
+    if (state.sheBoostOn) erode = state.sheOut ? CFG.sheBoost.erodeOut : CFG.sheBoost.erodeBase;
     if (state.rescued) erode *= 0.5;
     if (state.volunteerShield) { erode *= 0.5; state.volunteerShield = false; }
     const conv = step("H2", "S2", state.H2 * erode) + step("C", "S2", state.C * erode * 0.3);
+    // 5.68 混沌层再生：人口长期沉淀在 H1/S1 两端会让中间层(C/H2/S2)枯竭，
+    // 导致所有 step("C"...) 动作归零、数值看似冻结。每月从两端按比例回补混沌层，
+    // 保证争夺链永远有活水（世界观：未定型者持续产生）。
+    const cFloor = alive() * 0.04;
+    if (state.C < cFloor) {
+      const need = cFloor - state.C;
+      const donors = state.H1 + state.S1;
+      if (donors > 0) {
+        step("H1", "C", need * (state.H1 / donors));
+        step("S1", "C", need * (state.S1 / donors));
+      }
+    }
     state.gdp = Math.min(150, state.gdp + (state.relics.includes("lixuedong") ? 0 : 5));
     state.morale = Math.max(0, state.morale - (state.relics.includes("maimang") ? 0.7 : 1));
     if (state.infiltrateCd > 0) state.infiltrateCd -= 1;
@@ -402,7 +457,9 @@ window.GameV4 = (function () {
 
   // ---------- 十大战役 ----------
   function battleContent(id) {
-    return (window.BATTLE_CONTENT && window.BATTLE_CONTENT.get(id)) || null;
+    // 5.68 按玩家阵营取题：人类视角 / 佘阵营视角，权重语义均为「对本方有利程度」
+    const side = state && state.side === "she" ? "she" : "human";
+    return (window.BATTLE_CONTENT && window.BATTLE_CONTENT.get(id, side)) || null;
   }
 
   // 战役触发：先弹出「战役故事」弹窗，讲这场战役为何爆发、谁在其中
@@ -416,10 +473,14 @@ window.GameV4 = (function () {
     save();
     const content = battleContent(bt.id) || {};
     const story = content.brief || "战史档案缺失。";
+    const sideNote = state.side === "she"
+      ? "你现在执掌佘阵营。以下决策题以佘方立场展开——历史由胜利者书写，这一次由你执笔。"
+      : "你现在执掌人类阵营。以下决策题以人类防卫立场展开——守住人性，或彻底归顺。";
     if (window.ShefaApp) window.ShefaApp.showModal(
       `📖 【第 ${bt.id} 战 · ${bt.date}】${bt.theme}`,
       `<div style="font-size:11.5px;color:var(--ink-muted);margin-bottom:10px;letter-spacing:1px">━━ 战史纪事 · 泛佘历 ${bt.date} ━━</div>
        <div style="font-size:14.5px;line-height:2.1;color:var(--ink-white);white-space:pre-wrap">${story}</div>
+       <div style="margin-top:12px;padding:10px 12px;background:#031109;border-left:3px solid #ffd54f;font-size:12px;color:#ffd54f;line-height:1.8">${sideNote}</div>
        <div style="margin-top:16px;padding:12px 14px;background:#031109;border-left:3px solid var(--green-bright);font-size:12.5px;color:var(--ink-muted);line-height:1.9">
          此役为十大战役之第 ${state.battleNo} 战。史实已载入档案，但战局走向仍在你手——阅毕请进入战前简报，做出你的抉择。
        </div>
@@ -471,14 +532,14 @@ window.GameV4 = (function () {
     if (state.battleTimer) { clearInterval(state.battleTimer); state.battleTimer = null; }
     const bt = state.holdingBattle;
     const content = battleContent(bt.id);
-    // 按每题选项权重求和：0 最有利人类，3 最不利（玩家不可见）
+    // 5.68 按每题选项权重求和：0=对本方最有利，3=对本方最不利（题库已按阵营取，玩家不可见）
     let score = 0;
     state.battleAnswers.forEach((ansIdx, i) => {
       const opt = content && content.qs[i] && content.qs[i].o[ansIdx];
       score += opt ? opt.w : 3; // 超时或异常按最不利计
     });
     state.lastBattleScore = score;
-    const outcome = score <= 4 ? "大捷" : score <= 9 ? "中胜" : score <= 14 ? "小胜" : "惨败";
+    const outcome = score <= 4 ? "大捷" : score <= 9 ? "中胜" : score <= 14 ? "小胜" : "惨败"; // 均为「玩家本方」视角
     state.battleNo += 1;
     state.holdingBattle = null;
     state.briefing = false;
@@ -491,7 +552,10 @@ window.GameV4 = (function () {
       else if (outcome === "小胜") { const n = pullHuman(1500000, 1); log(`【${outcome}】止损，拉拢 ${(n/10000).toFixed(0)}万。`); }
       else { const d = casualty(4000000); log(`【惨败】${bt.theme}：减员 ${(d/10000).toFixed(0)}万！`, true); }
     } else {
-      if (outcome === "惨败") { const n = pullShe(6000000, 1); log(`【佘方大捷】${bt.theme}：收割 ${(n/10000).toFixed(0)}万！`, true); }
+      // 5.68 修正：权重已按佘方立场，score 低=佘方大捷，应当收割（原先反向，导致选佘越答对越吃亏）
+      if (outcome === "大捷") { const n = pullShe(6000000, 1); log(`【佘方大捷】${bt.theme}：收割 ${(n/10000).toFixed(0)}万！`, true); }
+      else if (outcome === "中胜") { const n = pullShe(3500000, 1); log(`【佘方中胜】收割 ${(n/10000).toFixed(0)}万。`, true); }
+      else if (outcome === "小胜") { const n = pullShe(1500000, 1); log(`【佘方小胜】收割 ${(n/10000).toFixed(0)}万。`); }
       else { const d = casualty(2000000); log(`【佘方受挫】减员 ${(d/10000).toFixed(0)}万。`, true); }
     }
 
@@ -544,14 +608,23 @@ window.GameV4 = (function () {
   function checkWin() {
     if (!state || state.over) return false;
     const s1Ratio = state.S1 / alive();
-    if (state.side === "she" && !state.sheOut && s1Ratio >= CFG.sheWinThreshold) {
-      endGame(true, "佘阵营提前大捷", "出车前佘性已突破90%，全球瞬间佘化！"); return true;
+    const boost = !!state.sheBoostOn;
+    const sheWinLine = boost ? CFG.sheBoost.winThreshold : CFG.sheWinThreshold;
+    const pctLabel = Math.round(sheWinLine * 100) + "%";
+    if (state.side === "she" && !state.sheOut) {
+      // 强势加成：出车前佘性≥60% 即可速胜
+      if (boost && s1Ratio >= CFG.sheBoost.earlyWinRatio) {
+        endGame(true, "佘阵营提前大捷", "出车前佘性已突破60%，全球瞬间佘化！"); return true;
+      }
+      if (!boost && s1Ratio >= CFG.sheWinThreshold) {
+        endGame(true, "佘阵营提前大捷", "出车前佘性已突破90%，全球瞬间佘化！"); return true;
+      }
     }
     if (state.side === "human" && state.sheOut && state.H1 / alive() >= CFG.humanWinThreshold && state.idx <= 71) {
       endGame(true, "人性光芒计划成功", "H1/存活突破90%，彻底摒除佘辉主义，人类文明重见曙光！"); return true;
     }
-    if (state.side === "she" && state.sheOut && s1Ratio >= CFG.sheWinThreshold) {
-      endGame(true, "佘光计划全面胜利", "全球佘性突破90%，纯佘纪元降临！"); return true;
+    if (state.side === "she" && state.sheOut && s1Ratio >= sheWinLine) {
+      endGame(true, "佘光计划全面胜利", `全球佘性突破${pctLabel}，纯佘纪元降临！`); return true;
     }
     return false;
   }
@@ -640,7 +713,7 @@ window.GameV4 = (function () {
             ["H1 显性人性", state.H1, "v4-h1"], ["H2 隐性人性", state.H2, "v4-h2"],
             ["C 混沌性", state.C, "v4-c"], ["S2 隐性佘性", state.S2, "v4-s2"], ["S1 显性佘性", state.S1, "v4-s1"]
           ].map(([label, val, cls]) => `
-            <div class="v4-seg ${cls}" style="width:${100*val/CFG.total}%">
+            <div class="v4-seg ${cls}" style="width:${100*val/alive()}%">
               <span>${label} ${pct(val)}</span>
             </div>`).join("")}
         </div>
@@ -715,7 +788,7 @@ window.GameV4 = (function () {
   }
 
   return {
-    start, doAction, endMonth, answerBattle, beginBattle, nextDay, finalAccept, resetToIntro, showIntro, showBattleBriefing,
+    start, doAction, endMonth, answerBattle, beginBattle, nextDay, finalAccept, resetToIntro, showIntro, showBattleBriefing, setIntroBoost,
     render, hasSave
   };
 })();

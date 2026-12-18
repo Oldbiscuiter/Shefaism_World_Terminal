@@ -2178,3 +2178,6 @@ body.she-flash::before { content: ""; position: fixed; inset: 0; z-index: 999; b
 .ev-stamp.entry { transform:rotate(8deg); border-style:double; }
 .evisa-locked { display:block; width:100%; margin-top:14px; padding:11px 12px; text-align:center; font-size:13px; font-weight:bold; color:#8a9a8a; background:rgba(0,0,0,.4); border:1px dashed #4a5a4a; border-radius:6px; line-height:1.7; }
 .evisa-locked .en { display:block; font-size:9.5px; font-weight:normal; color:#6a7a6a; margin-top:3px; }
+
+/* 5.68 人佘大决战 · 佘阵营难度选择 */
+.v4-diff-btn.on { background: var(--green-bright); color: #041209; font-weight: bold; border-color: var(--green-bright); }

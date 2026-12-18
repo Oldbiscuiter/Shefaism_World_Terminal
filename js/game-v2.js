@@ -123,7 +123,9 @@ window.GameV2 = (function () {
       { id: "tamper", name: "借刀杀人 · 篡改档案", desc: "清内鬼，本心-6信任-10", cost: 2, avail: () => g.powerUnlocked, run() { g.trueSelf = clamp(g.trueSelf - 6); g.trust = clamp(g.trust - 10); g.suspicion = clamp(g.suspicion - 20); log("【借刀】你借肃反机器清掉狂热佘分子。", true); sound("eraseBlack"); } },
       { id: "contact", name: "联络幸存者联盟", desc: "信任+10、怀疑+6", cost: 1, run() { g.trust = clamp(g.trust + 10); g.suspicion = clamp(g.suspicion + 6); log("【联络】暗号发出，联盟回应。", true); sound("telegram"); } },
       { id: "selfTaint", name: "申请自污 · 押入软流层", desc: "人类线：本心≥60且表象≤39", cost: 2, avail: () => g.trueSelf >= 60 && g.facade <= 39, run() { log("【自污】你被押入地下软流层。", true); g.stage = "astheno"; g.asthenoQIdx = 0; sound("stamp"); } },
-      { id: "defect", name: "投名状 · 入佘体制", desc: "佘线：表象≤19", cost: 2, avail: () => g.facade <= 19, run() { log("【投名状】你献上投名状进入佘体制。", true); g.stage = "elite"; g.rank = "mp"; g.purity = 99; sound("stamp"); } }
+      { id: "defect", name: "投名状 · 入佘体制", desc: "佘线：表象≤19", cost: 2, avail: () => g.facade <= 19, run() { log("【投名状】你献上投名状进入佘体制。", true); g.stage = "elite"; g.rank = "mp"; g.purity = 99; sound("stamp"); } },
+      { id: "openDefect", name: "公开效忠 · 投佘", desc: "明示投佘：表象-18、本心-6；可能触发人类清算", cost: 2, run() { g.facade = clamp(g.facade - 18); g.trueSelf = clamp(g.trueSelf - 6); g.suspicion = clamp(g.suspicion - 15); log("【效忠】你当众宣读佘辉主义效忠书，表象骤降。", true); sound("stamp"); checkAssassination(); } },
+      { id: "informDefect", name: "密告同僚 · 献投名状", desc: "密告换信任：表象-12、本心-10、信任-15；可能触发人类清算", cost: 2, run() { g.facade = clamp(g.facade - 12); g.trueSelf = clamp(g.trueSelf - 10); g.trust = clamp(g.trust - 15); g.suspicion = clamp(g.suspicion - 20); log("【密告】你献上同僚名单作投名状，取得佘方信任。", true); sound("eraseBlack"); checkAssassination(); } }
     ],
     astheno: [
       { id: "quiz", name: "回答伪装考核题", desc: "5题全对进入档案馆", cost: 1, avail: () => g.asthenoQIdx < 5, run() { openAsthenoQuiz(); } },
@@ -222,7 +224,7 @@ window.GameV2 = (function () {
       stage: "grassroots", rank: "civilian",
       contraband: [], fireSent: 0, clues: 0, archiveDestroyed: false, waterExposed: false,
       saviorTurns: 0, asthenoQIdx: 0,
-      npc: null, npcProbed: false, powerUnlocked: false, shieldOnce: false, ap: 3,
+      npc: null, npcProbed: false, powerUnlocked: false, shieldOnce: false, ap: 3, nightAp: 2,
       phase: "day", inspectQ: null, panicT: 0,
       logs: [`【实名入列】公民「${playerName}」接入基层网格。请查看《晋升路线图》规划终局。`,
              `【节奏】点「结束今日」才推进，绝不会被自动计时抢走操作。`, true]
@@ -252,7 +254,7 @@ window.GameV2 = (function () {
   // ---------- 玩家主动推进 ----------
   function nextDay() {
     if (!g || g.over || g.phase === "panic" || g.phase === "inspect") return;
-    if (g.phase === "day") { g.phase = "night"; save(); render(); return; }
+    if (g.phase === "day") { g.phase = "night"; g.nightAp = 2; save(); render(); return; }
     g.phase = "day"; g.day += 1; g.ap = 3; save();
     const fb = band(g.facade);
     if (fb.id === "implicit_she" || fb.id === "explicit_she") g.trueSelf = clamp(g.trueSelf - 1.0);
@@ -288,19 +290,22 @@ window.GameV2 = (function () {
 
   function nightAction(id) {
     if (!g || g.over || g.phase !== "night") return;
+    if ((g.nightAp || 0) <= 0) { log("【夜深】今夜精力已尽，天亮再说。"); return; }
+    let spent = false;
     if (id === "restore") {
       if (!g.contraband.length) { log("【无火种】夜里无物可读。"); return; }
       const it = g.contraband[0]; g.trueSelf = clamp(g.trueSelf + it.restore);
       if (it.id === "poem") document.body.classList.remove("glyph-1", "glyph-2", "glyph-3");
       if (it.id === "badge") g.shieldOnce = true;
-      log(`【回血】读${it.name}，本心+${it.restore}。`, true); sound("humanNote");
+      log(`【回血】读${it.name}，本心+${it.restore}。`, true); sound("humanNote"); spent = true;
     } else if (id === "hide") {
       const owned = g.contraband.map(c => c.id); const n = CONTRABAND.find(c => !owned.includes(c.id));
       if (!n) { log("【已满】火种已集齐。"); return; }
-      g.contraband.push(Object.assign({}, n)); log(`【藏匿】${n.name}藏入床板。`); sound("tick");
+      g.contraband.push(Object.assign({}, n)); log(`【藏匿】${n.name}藏入床板。`); sound("tick"); spent = true;
       const exposure = g.contraband.reduce((s, c) => s + c.exposure, 0);
       if (rnd() < exposure * 0.5 + g.suspicion / 250) { log("【搜查】禄位兵敲门！", true); setTimeout(openPanic, 400); }
-    } else if (id === "sleep") { log("【就寝】芯片在后颈微微发烫。"); }
+    } else if (id === "sleep") { log("【就寝】芯片在后颈微微发烫。"); spent = true; }
+    if (spent) g.nightAp = Math.max(0, (g.nightAp || 0) - 1);
     if (checkBadEnding()) return;
     save(); render();
   }
@@ -373,6 +378,48 @@ window.GameV2 = (function () {
       log(`【烧毁】${lost ? lost.name : "火种"}化灰，本心大跌。`, true); sound("eraseBlack");
     } else if (rnd() < 0.45) { log("【转移成功】你抱火种翻窗消失。", true); sound("humanNote"); }
     else { sound("execRed"); finish(false, "《清硅改造》", "携火种转移时被截获，芯片被强制重写成合格构件。"); return; }
+    g.phase = "day"; save(); render();
+  }
+
+  // ---------- 5.68 人类清算：公开投佘后人类阵营的刺杀报复 ----------
+  function checkAssassination() {
+    if (!g || g.over) return;
+    // 概率 = 10% + 已送火种数×8%（送火种越多，人类越恨）
+    const chance = 0.10 + (g.fireSent || 0) * 0.08;
+    if (rnd() >= chance) { log("【潜伏】你的投佘举动暂未被人类察觉。"); return; }
+    openAssassination();
+  }
+  function openAssassination() {
+    if (!g || g.over) return;
+    clearTimers(); g.phase = "panic"; g.panicT = 6;
+    log(`【人类清算】残留的人类地下组织锁定了你——${g.fireSent} 件火种已送出，他们视你为叛徒！`, true); sound("alarm");
+    panicTimer = setTimeout(() => assassinationChoose("resist"), 6000);
+    if (window.ShefaApp) window.ShefaApp.showModal(
+      "🔪 【人类清算 · 6秒决断】",
+      `<p style="line-height:1.8;margin-bottom:12px;color:#fca5a5">你公开投佘的举动被人类地下组织察觉。他们认定你是出卖同类的叛徒，刺刀已抵近。如何自救？</p>
+       <div style="display:flex;flex-direction:column;gap:8px">
+         <button class="btn btn-primary" onclick="ShefaApp.closeModal();GameV2.assassinationChoose('bite')">反咬揭发 · 供出同伙保命（本心-，怀疑-）</button>
+         <button class="btn" onclick="ShefaApp.closeModal();GameV2.assassinationChoose('resist')">硬扛 · 凭肉体挡下（表象+，可能负伤）</button>
+         <button class="btn" onclick="ShefaApp.closeModal();GameV2.assassinationChoose('bluff')">赌伪身份 · 以佘性伪装蒙混（表象够佘则过关，否则暴露）</button>
+       </div>`);
+    render();
+  }
+  function assassinationChoose(choice) {
+    if (!g || g.phase !== "panic") return;
+    clearTimeout(panicTimer);
+    if (choice === "bite") {
+      g.trueSelf = clamp(g.trueSelf - 10); g.suspicion = clamp(g.suspicion - 20);
+      log("【反咬】你供出另一名同伙，人类暂且收手——但本心彻底冷了。", true); sound("eraseBlack");
+    } else if (choice === "resist") {
+      g.facade = clamp(g.facade + 8);
+      if (rnd() < 0.4) { g.trueSelf = clamp(g.trueSelf - 6); log("【硬扛】你负伤挡下刺杀，表象因血性上扬，本心-6。", true); }
+      else log("【硬扛】你徒手夺刃，逼退刺客。", true);
+      sound("alarm");
+    } else {
+      // 赌伪身份：表象≤19（显性佘性）则蒙混过关
+      if (g.facade <= 19) { log("【蒙混】刺客见你表象纯佘，误认同志，收刀退去。", true); sound("stamp"); }
+      else { sound("execRed"); finish(false, "《伪装破产》", "你的佘性伪装不够纯粹，被人类刺客当场识破——作为叛徒就地处决。"); return; }
+    }
     g.phase = "day"; save(); render();
   }
 
@@ -454,7 +501,8 @@ window.GameV2 = (function () {
     }
     save();
     const st = STAGES[g.stage];
-    const acts = (ACTIONS[g.stage] || []).filter(a => !a.avail || a.avail());
+    // 5.68 不再隐藏不满足条件的行动：全部显示、灰态 + 提示，让玩家看得见解锁方向
+    const acts = (ACTIONS[g.stage] || []).slice();
     const fB = band(g.facade), tB = band(g.trueSelf);
     const isNight = g.phase === "night";
     const alert = alertLevel(g.suspicion);
@@ -489,12 +537,12 @@ window.GameV2 = (function () {
         </div></div>`;
     } else if (isNight) {
       actionBody = `<div class="card">
-        <div class="card-title"><span>🌙 夜间 · 私密出租屋</span><button class="btn btn-sm btn-primary" onclick="GameV2.nextDay()">天亮 · 进入次日 ▶</button></div>
+        <div class="card-title"><span>🌙 夜间 · 私密出租屋（剩余 ${g.nightAp || 0} 步）</span><button class="btn btn-sm btn-primary" onclick="GameV2.nextDay()">天亮 · 进入次日 ▶</button></div>
         <p style="font-size:12.5px;color:var(--ink-muted);margin-bottom:12px">白天戴了一天面具。夜里床板下的东西是唯一真实的。</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn btn-sm" onclick="GameV2.nightAction('hide')">藏匿违禁火种</button>
-          <button class="btn btn-sm" onclick="GameV2.nightAction('restore')">取出火种 · 回血本心</button>
-          <button class="btn btn-sm" onclick="GameV2.nightAction('sleep')">就这样睡去</button>
+          <button class="btn btn-sm" onclick="GameV2.nightAction('hide')" ${(g.nightAp||0)<1?"disabled":""}>藏匿违禁火种 <span style="color:var(--ink-dim)">(1步)</span></button>
+          <button class="btn btn-sm" onclick="GameV2.nightAction('restore')" ${(g.nightAp||0)<1?"disabled":""}>取出火种 · 回血本心 <span style="color:var(--ink-dim)">(1步)</span></button>
+          <button class="btn btn-sm" onclick="GameV2.nightAction('sleep')" ${(g.nightAp||0)<1?"disabled":""}>就这样睡去 <span style="color:var(--ink-dim)">(1步)</span></button>
         </div>
         <p style="font-size:11.5px;color:var(--ink-dim);margin-top:12px">收藏：${g.contraband.map(c => c.name).join("、") || "空"} ｜ 每多藏一件，搜查概率上升</p>
       </div>`;
@@ -502,7 +550,12 @@ window.GameV2 = (function () {
       actionBody = `<div class="card">
         <div class="card-title"><span>📋 ${st.name} · 今日行动（剩余 ${g.ap} 步）</span><button class="btn btn-sm btn-primary" onclick="GameV2.nextDay()">结束今日 · 入夜 ▶</button></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          ${acts.map(a => `<button class="btn btn-sm" onclick="GameV2.dayAction('${a.id}')" ${g.ap < a.cost ? "disabled" : ""}>${a.name} <span style="color:var(--ink-dim)">(${a.cost}步)</span><div style="font-size:10.5px;color:var(--ink-muted);font-weight:normal">${a.desc}</div></button>`).join("")}
+          ${acts.map(a => {
+            const locked = a.avail && !a.avail();
+            const hint = locked ? " · 条件未满足（见晋升路线图）" : "";
+            const tip = a.avail ? (a.avail() ? a.desc : "未解锁：" + a.desc) : a.desc;
+            return `<button class="btn btn-sm" onclick="GameV2.dayAction('${a.id}')" ${(g.ap < a.cost || locked) ? "disabled" : ""} ${locked ? 'style="opacity:.45"' : ""}>${a.name}${hint} <span style="color:var(--ink-dim)">(${a.cost}步)</span><div style="font-size:10.5px;color:var(--ink-muted);font-weight:normal">${tip}</div></button>`;
+          }).join("")}
         </div>
         ${branches ? `<div style="margin-top:14px;border-top:1px dashed var(--border);padding-top:12px"><strong style="font-size:12.5px">🚪 晋升路线（满足条件可点）：</strong><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${branches}</div></div>` : ""}
       </div>`;
@@ -543,7 +596,7 @@ window.GameV2 = (function () {
 
   return {
     openRegistration, confirmStart, showBackstory, beginStoryStart, start, resume, nextDay, dayAction, nightAction,
-    answerInspect, panicChoose, chooseBranch, answerAstheno, saviorEnd,
+    answerInspect, panicChoose, chooseBranch, answerAstheno, saviorEnd, assassinationChoose,
     render, hasSave
   , resetToIntro };
 })();
