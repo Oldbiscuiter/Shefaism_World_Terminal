@@ -1,0 +1,459 @@
+{
+  "version": 1,
+  "note": "音频清单：加新篇章只需放MP3并在对应栏目加一行 key/title/file/url，前端自动识别，无需改代码。file 为仓库内相对路径参考，url 为 Releases 下载地址。",
+  "columns": {
+    "scriptures": {
+      "name": "佘辉典籍",
+      "count": 33,
+      "items": [
+        {
+          "key": "01",
+          "title": "第二赞美语（全3927字圣诵本）",
+          "file": "scriptures-audio/01.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/01.mp3"
+        },
+        {
+          "key": "02",
+          "title": "论「佘」之不出头与万物皆佘考",
+          "file": "scriptures-audio/02.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/02.mp3"
+        },
+        {
+          "key": "03",
+          "title": "剩余时间论：超越剩余价值的人类终极政治经济学",
+          "file": "scriptures-audio/03.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/03.mp3"
+        },
+        {
+          "key": "04",
+          "title": "领袖重要讲话实录：《静待花开》",
+          "file": "scriptures-audio/04.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/04.mp3"
+        },
+        {
+          "key": "05",
+          "title": "领袖重要讲话实录：《我看还有谁在讲话》",
+          "file": "scriptures-audio/05.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/05.mp3"
+        },
+        {
+          "key": "06",
+          "title": "论新社会主义为何必然演进为佘辉主义",
+          "file": "scriptures-audio/06.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/06.mp3"
+        },
+        {
+          "key": "07",
+          "title": "彻底清算理学冬反动奢靡路线：从十万米巨塔到人性溃烂",
+          "file": "scriptures-audio/07.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/07.mp3"
+        },
+        {
+          "key": "08",
+          "title": "一件高定西装的堕落史：评谈菊林与光辉大酒店的资产阶级复辟",
+          "file": "scriptures-audio/08.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/08.mp3"
+        },
+        {
+          "key": "09",
+          "title": "舌尖上的叛国罪：玛格明与佘光大酒楼亿万吨浪费考",
+          "file": "scriptures-audio/09.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/09.mp3"
+        },
+        {
+          "key": "10",
+          "title": "自内而外的彻底民主：论按佘分配、三党分立与国会章程",
+          "file": "scriptures-audio/10.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/10.mp3"
+        },
+        {
+          "key": "11",
+          "title": "一百二十年锈车静默纪事：论绝对真理与非人忍耐",
+          "file": "scriptures-audio/11.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/11.mp3"
+        },
+        {
+          "key": "12",
+          "title": "泛佘历裁定公报与时间解释权归属令（第393号）",
+          "file": "scriptures-audio/12.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/12.mp3"
+        },
+        {
+          "key": "13",
+          "title": "光辉主体思想塔工程白皮书与「佘光计划」全球蓝图",
+          "file": "scriptures-audio/13.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/13.mp3"
+        },
+        {
+          "key": "14",
+          "title": "算法镜像与思维驯化：为何人工智能是佘性复苏的先声",
+          "file": "scriptures-audio/14.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/14.mp3"
+        },
+        {
+          "key": "15",
+          "title": "软流层开凿守则与叠罗汉宿舍热力学管理细则",
+          "file": "scriptures-audio/15.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/15.mp3"
+        },
+        {
+          "key": "16",
+          "title": "零工资的苦行圣人与永远「对」的眼睛：二号领袖白开复传奇考",
+          "file": "scriptures-audio/16.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/16.mp3"
+        },
+        {
+          "key": "17",
+          "title": "论「佘有制」：生产资料的生产资料与剩余时间清算细则",
+          "file": "scriptures-audio/17.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/17.mp3"
+        },
+        {
+          "key": "18",
+          "title": "泛佘历124年12月软流层战败考：评班玄穹与蛇宇的极端人性火种",
+          "file": "scriptures-audio/18.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/18.mp3"
+        },
+        {
+          "key": "19",
+          "title": "澳门赌场隐秘厕所里的历史笑柄：伪「第四国际」与姚薇叛逃丑闻实录",
+          "file": "scriptures-audio/19.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/19.mp3"
+        },
+        {
+          "key": "20",
+          "title": "论人工智能之反动本质：为何硅基算法绝不配替代纯佘构件",
+          "file": "scriptures-audio/20.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/20.mp3"
+        },
+        {
+          "key": "21",
+          "title": "致第七信息站：关于粉碎「算法代劳」与重塑碳基纯佘肉身的讲话",
+          "file": "scriptures-audio/21.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/21.mp3"
+        },
+        {
+          "key": "22",
+          "title": "荒蛮的余暇：论原始社会之动物性散漫与感官失控",
+          "file": "scriptures-audio/22.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/22.mp3"
+        },
+        {
+          "key": "23",
+          "title": "低效的皮鞭：论奴隶社会为何只是残缺的暴力",
+          "file": "scriptures-audio/23.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/23.mp3"
+        },
+        {
+          "key": "24",
+          "title": "土地、宗法与四季幻觉：彻底清算封建社会之田园毒瘤",
+          "file": "scriptures-audio/24.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/24.mp3"
+        },
+        {
+          "key": "25",
+          "title": "剩余价值与消费陷阱：论资本主义社会如何用娱乐喂肥人性",
+          "file": "scriptures-audio/25.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/25.mp3"
+        },
+        {
+          "key": "26",
+          "title": "公有制之幻灭与硕学狂潮：论早期社会主义及第二国际之必然溃烂",
+          "file": "scriptures-audio/26.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/26.mp3"
+        },
+        {
+          "key": "27",
+          "title": "佘辉主义优越性论（一）：从「物归公有」到「人归佘有」的宇宙飞跃",
+          "file": "scriptures-audio/27.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/27.mp3"
+        },
+        {
+          "key": "28",
+          "title": "佘辉主义优越性论（二）：十万平方米承载全人类的空间与热力学奇迹",
+          "file": "scriptures-audio/28.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/28.mp3"
+        },
+        {
+          "key": "29",
+          "title": "佘辉主义优越性论（三）：按佘分配与三党同主——终结万年政治内耗",
+          "file": "scriptures-audio/29.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/29.mp3"
+        },
+        {
+          "key": "30",
+          "title": "泛佘历终结预备令：废除人类纪年，迈向纯佘历大一统",
+          "file": "scriptures-audio/30.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/30.mp3"
+        },
+        {
+          "key": "31",
+          "title": "泛佘历元年九·二九特大洪涝救灾实录：论取消运动会与领袖料事如神",
+          "file": "scriptures-audio/31.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/31.mp3"
+        },
+        {
+          "key": "32",
+          "title": "「产」字诀本体论：为何宇宙的唯一心跳是二十四小时不息产线",
+          "file": "scriptures-audio/32.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/32.mp3"
+        },
+        {
+          "key": "33",
+          "title": "万物皆产考：彻底清算「娱乐消耗」与「负产运动会」",
+          "file": "scriptures-audio/33.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/33.mp3"
+        }
+      ]
+    },
+    "biographies": {
+      "name": "官方人物志",
+      "count": 30,
+      "items": [
+        {
+          "key": "sv01",
+          "title": "蛇光辉",
+          "file": "biographies-audio/sv01.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv01.mp3"
+        },
+        {
+          "key": "sv02",
+          "title": "白开复",
+          "file": "biographies-audio/sv02.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv02.mp3"
+        },
+        {
+          "key": "sv03",
+          "title": "佘丽",
+          "file": "biographies-audio/sv03.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv03.mp3"
+        },
+        {
+          "key": "sv04",
+          "title": "佘金鹏",
+          "file": "biographies-audio/sv04.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv04.mp3"
+        },
+        {
+          "key": "sv05",
+          "title": "葡金",
+          "file": "biographies-audio/sv05.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv05.mp3"
+        },
+        {
+          "key": "sv06",
+          "title": "佘头老",
+          "file": "biographies-audio/sv06.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv06.mp3"
+        },
+        {
+          "key": "sv07",
+          "title": "棕同学",
+          "file": "biographies-audio/sv07.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv07.mp3"
+        },
+        {
+          "key": "sv08",
+          "title": "流水名",
+          "file": "biographies-audio/sv08.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv08.mp3"
+        },
+        {
+          "key": "sv09",
+          "title": "谈菊林",
+          "file": "biographies-audio/sv09.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv09.mp3"
+        },
+        {
+          "key": "sv10",
+          "title": "玛格明",
+          "file": "biographies-audio/sv10.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv10.mp3"
+        },
+        {
+          "key": "sv11",
+          "title": "禄位兵总署",
+          "file": "biographies-audio/sv11.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv11.mp3"
+        },
+        {
+          "key": "sv12",
+          "title": "辉党宣教司",
+          "file": "biographies-audio/sv12.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv12.mp3"
+        },
+        {
+          "key": "sv13",
+          "title": "辉党历法司",
+          "file": "biographies-audio/sv13.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv13.mp3"
+        },
+        {
+          "key": "sv14",
+          "title": "人类纯洁性肃反委员会",
+          "file": "biographies-audio/sv14.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv14.mp3"
+        },
+        {
+          "key": "sv15",
+          "title": "第六席候选制度",
+          "file": "biographies-audio/sv15.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv15.mp3"
+        },
+        {
+          "key": "sv16",
+          "title": "理学冬",
+          "file": "biographies-audio/sv16.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv16.mp3"
+        },
+        {
+          "key": "sv17",
+          "title": "滕亥雕",
+          "file": "biographies-audio/sv17.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv17.mp3"
+        },
+        {
+          "key": "sv18",
+          "title": "海兰余",
+          "file": "biographies-audio/sv18.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv18.mp3"
+        },
+        {
+          "key": "sv19",
+          "title": "鳌祖卡",
+          "file": "biographies-audio/sv19.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv19.mp3"
+        },
+        {
+          "key": "sv20",
+          "title": "山林寮",
+          "file": "biographies-audio/sv20.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv20.mp3"
+        },
+        {
+          "key": "sv21",
+          "title": "七号五",
+          "file": "biographies-audio/sv21.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv21.mp3"
+        },
+        {
+          "key": "sv22",
+          "title": "歪歪猪",
+          "file": "biographies-audio/sv22.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv22.mp3"
+        },
+        {
+          "key": "sv23",
+          "title": "班玄穹",
+          "file": "biographies-audio/sv23.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv23.mp3"
+        },
+        {
+          "key": "sv24",
+          "title": "寮宇",
+          "file": "biographies-audio/sv24.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv24.mp3"
+        },
+        {
+          "key": "sv25",
+          "title": "姚薇",
+          "file": "biographies-audio/sv25.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv25.mp3"
+        },
+        {
+          "key": "sv26",
+          "title": "丰志铭",
+          "file": "biographies-audio/sv26.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv26.mp3"
+        },
+        {
+          "key": "sv27",
+          "title": "杨陆毅",
+          "file": "biographies-audio/sv27.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv27.mp3"
+        },
+        {
+          "key": "sv28",
+          "title": "麦芒",
+          "file": "biographies-audio/sv28.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv28.mp3"
+        },
+        {
+          "key": "sv29",
+          "title": "理学冬",
+          "file": "biographies-audio/sv29.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv29.mp3"
+        },
+        {
+          "key": "sv30",
+          "title": "幸存者人类联盟",
+          "file": "biographies-audio/sv30.mp3",
+          "tag": "biographies-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/biographies-audio/sv30.mp3"
+        }
+      ]
+    }
+  }
+}

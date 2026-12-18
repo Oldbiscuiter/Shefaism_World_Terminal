@@ -7,8 +7,10 @@
 Thumbs.db
 *.local
 
-# ===== 典籍音频大文件：走 GitHub Releases，不进仓库、不撑大 Pages 站点 =====
-assets/audio/
+# ===== 音频大文件：走 GitHub Releases，不进仓库、不撑大 Pages 站点 =====
+# 只忽略 mp3，放行 manifest.json（播放器靠它加载篇目清单，必须随网站发布）
+assets/audio/scriptures/*.mp3
+assets/audio/biographies/*.mp3
 
 # ===== 说明：以下是游戏本体，必须公开 =====
 # index.html / js/ / css/ / assets/ 全部要上传

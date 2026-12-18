@@ -1621,6 +1621,10 @@ body.she-flash::before { content: ""; position: fixed; inset: 0; z-index: 999; b
 .tts-row label { font-size: 12.5px; color: var(--ink-muted); min-width: 62px; }
 .tts-select { flex: 1; min-width: 180px; padding: 9px 11px; background: #020a05; border: 1px solid var(--green-border); color: var(--ink-white); border-radius: 6px; font-size: 12.5px; }
 .tts-row input[type=range] { flex: 1; max-width: 240px; accent-color: var(--green-bright); }
+.tts-col-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.tts-col-tabs button { padding: 7px 14px; border: 1px solid var(--green-border); background: transparent; color: var(--ink-muted); border-radius: 18px; cursor: pointer; font-size: 12px; }
+.tts-col-tabs button:hover { color: var(--green-bright); border-color: var(--green-bright); }
+.tts-col-tabs button.on { background: var(--green-bright); color: #041209; font-weight: bold; }
 .tts-section-title { font-size: 12.5px; color: var(--green-bright); font-weight: bold; margin: 16px 0 8px; padding-bottom: 6px; border-bottom: 1px dashed var(--green-border); display: flex; justify-content: space-between; align-items: center; }
 .tts-section-title span { font-size: 11px; color: var(--ink-muted); font-weight: normal; }
 .tts-voice-list { max-height: 156px; overflow-y: auto; border: 1px solid var(--green-border); border-radius: 6px; background: #020a05; padding: 4px; }

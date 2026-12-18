@@ -948,7 +948,7 @@ ${p.doctrine}
             <button onclick="ShefaApp.switchTab('tower');ShefaApp.towerSection('gallery')">🖼️ 《佘辉主义奋斗史》20 幅木刻 <span>→</span></button>
             <button onclick="ShefaApp.switchTab('tower');ShefaApp.towerSection('map')">🗺️ 《光辉国国土地图》16 分区 <span>→</span></button>
             <button onclick="ShefaApp.switchTab('tower');ShefaApp.towerSection('tower')">🏛️ 《佘辉主义官方人物志》 <span>→</span></button>
-            <button onclick="ShefaTTS.openPanel()">🔊 典籍语音朗读（音色库·可下载MP3） <span>→</span></button>
+            <button onclick="ShefaTTS.openPanel()">🔊 典籍与人物志朗读（音色库·可下载MP3） <span>→</span></button>
           </div>
         </div>
       </div>

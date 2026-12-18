@@ -44,12 +44,26 @@ https://oldbiscuiter.github.io/Shefaism_World_Terminal/
 
 每次改完版本，本地 `git add -A && git commit -m "5.xx 说明"`，你说"推"我再 `git push`。GitHub Pages 会自动重新发布。
 
-## 五、典籍语音 MP3（5.63 起）
+## 五、语音朗读与 MP3（5.63 典籍 / 5.64 人物志）
 
-- **在线朗读**：典籍语音面板用浏览器内置语音，音色随访客设备变化，支持音色库试听、全文高亮、可拖动进度、上一段/下一段。这部分零文件、纯前端。
-- **离线下载**：每篇典籍面板里有「下载 MP3」按钮，指向 GitHub Releases 的 `scriptures-audio` 发行版附件（男声 YunxiNeural，语速 -8%）。下载到本机后用系统播放器播放，可熄屏、可后台、可反复听。
-- **来源文件**：MP3 源在 `assets/audio/scriptures/01.mp3`–`33.mp3`（本机生成，已加入 `.gitignore`，不进仓库、不撑大 Pages 站点）；网站端下载统一走 Releases 附件。重新生成/上传音频见下方命令。
-- **重新生成音频**（需 edge-tts）：`python3 /tmp/gen_audio.py`；**重新上传 Releases**：`/tmp/upload_release.sh`（内含从会话历史读取的临时 token，用完请吊销）。
+- **在线朗读**：语音面板顶部可切换「📜 佘辉典籍」与「🏛️ 官方人物志」两个栏目。用浏览器内置语音朗读，音色随访客设备变化，支持音色库试听、全文逐句高亮、可拖动进度、上一段/下一段、语速调节。这部分零文件、纯前端。
+- **离线下载**：每篇面板里有「下载 MP3」按钮，指向 GitHub Releases 附件（男声 YunxiNeural，语速 -8%）。下载后本机播放器可熄屏、后台收听。典籍用 tag `scriptures-audio`，人物志用 tag `biographies-audio`。
+- **来源文件**：典籍 MP3 在 `assets/audio/scriptures/01.mp3`–`33.mp3`，人物志 MP3 在 `assets/audio/biographies/sv01.mp3`–`sv30.mp3`（本机生成，已加入 `.gitignore`，不进仓库、不撑大 Pages 站点）。
+
+### 以后新增篇章 / 更新音频（重要：只改清单，不改代码）
+
+播放器的篇章数据全部来自 **`assets/audio/manifest.json`**（此文件会进仓库、随网站发布）。结构：
+```
+{ "columns": {
+    "scriptures":  { "name":"佘辉典籍",   "items":[ {key,title,file,tag,url}, ... ] },
+    "biographies": { "name":"官方人物志", "items":[ {key,title,file,tag,url}, ... ] }
+} }
+```
+- **新增一篇**：① 生成 MP3 放到对应目录；② 上传到对应 Releases tag（`url` 即下载地址）；③ 在 manifest 对应栏目 `items` 加一行。网页下拉与下载按钮自动出现，无需改 JS。
+- **更新某篇音频**：重新生成该篇 MP3，传到同 tag 覆盖同名附件（`url` 不变），manifest 无需改动。
+- **人物志注意**：正文取自 `js/biographies.js` 的 `window.BIOGRAPHIES`，播放器自动去掉 `=== METADATA ===` 头块。新增人物志时也要在该对象里加正文，并把标题写进 manifest。加密区 `hv` 视角不属于官方人物志，不要加入。
+- **降级**：清单加载失败时，播放器自动回退到内置 33 篇典籍，不会白屏。
+- 重新生成音频需 edge-tts；重新上传走对应 Releases tag。上传脚本内可能含临时 token，用完请吊销。
 
 ## 六、提醒
 

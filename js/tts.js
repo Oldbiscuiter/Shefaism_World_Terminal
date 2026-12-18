@@ -1,12 +1,13 @@
 // ============================================================================
-// Shefaism 5.63 · 佘辉典籍朗读引擎
+// Shefaism 5.64 · 佘辉典籍 / 官方人物志 朗读引擎
 // 逐句朗读 + 全文高亮 + 可拖动进度 + 本机音色库 + MP3 下载入口
+// 数据源来自 assets/audio/manifest.json —— 加新篇章只需放 MP3 + 改清单，无需改代码
 // 在线用浏览器语音朗读，离线可下载神经语音 MP3 用本地播放器熄屏收听
 // ============================================================================
 window.ShefaTTS = (function () {
   "use strict";
   const LS_VOICE = "shefaism_tts_voice_uri";
-  const MP3_BASE = "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/";
+  const MANIFEST_URL = "assets/audio/manifest.json";
   const TEST_TEXT = "世界是物质的，物质是佘的。请做好准备：守住人性，或彻底归顺于不出头的佘。";
 
   let voiceURI = loadVoice();
@@ -17,8 +18,10 @@ window.ShefaTTS = (function () {
   let sentStart = [];      // 每句起始字符位置
   let totalChars = 0;
   let curIndex = 0;        // 当前句
-  let currentId = null;    // 'preface' 或典籍 id
+  let currentId = null;    // 'preface' 或清单条目的 key
   let currentText = "";
+  let manifest = null;            // 清单数据
+  let currentColumn = "scriptures"; // 当前栏目：scriptures | biographies
 
   function loadVoice() { try { return localStorage.getItem(LS_VOICE) || ""; } catch (e) { return ""; } }
   function saveVoice(uri) { try { if (uri) localStorage.setItem(LS_VOICE, uri); } catch (e) {} }
@@ -70,16 +73,65 @@ window.ShefaTTS = (function () {
     curIndex = 0;
   }
 
+  const PREFACE = "我们为何需要蛇光辉。你生活在公元二〇二六年，你拥有的选择，比历史上任何一代人都多。你想更快乐，于是有算法替你挑好每一秒的消遣；你想更健康，于是有芯片与药物许诺祛病与长生。可是，你有没有在某个瞬间问过自己：这些满足，是你真正想要的，还是被精确计算出来、刚好能让你停下追问的？从奴隶主义到封建主义，从资本主义到共产主义，一切主义都在回答同一个问题：人与人之间，该如何分配物质。而佘辉主义提出更彻底的剩余时间理论与佘有制。此刻正值泛佘历一百二十五年，一切历史皆是人佘斗争的历史。请做好准备：守住人性，或彻底归顺于不出头的佘。";
+
+  // 异步加载清单；失败时降级为内置典籍条目
+  function loadManifest(cb) {
+    if (manifest) { cb && cb(true); return; }
+    try {
+      const xhr = new XMLHttpRequest();
+      xhr.open("GET", MANIFEST_URL, true);
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4) return;
+        if (xhr.status === 200 || xhr.status === 0) {
+          try { manifest = JSON.parse(xhr.responseText); cb && cb(true); return; } catch (e) {}
+        }
+        cb && cb(false);
+      };
+      xhr.send();
+    } catch (e) { cb && cb(false); }
+  }
+
+  // 内置降级清单（清单加载失败时仍可用典籍）
+  function fallbackManifest() {
+    const scr = window.SHEFAISM_SCRIPTURES || [];
+    const items = scr.map(s => ({
+      key: String(s.id), title: s.title || s.name || ("典籍 " + s.id),
+      file: "scriptures-audio/" + s.id + ".mp3",
+      url: "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/" + s.id + ".mp3"
+    }));
+    manifest = { version: 0, columns: { scriptures: { name: "佘辉典籍", items }, biographies: { name: "官方人物志", items: [] } } };
+  }
+
+  function columnItems(col) {
+    const c = manifest && manifest.columns && manifest.columns[col];
+    return (c && c.items) ? c.items : [];
+  }
+
+  function itemByKey(col, key) {
+    return columnItems(col).find(x => String(x.key) === String(key)) || null;
+  }
+
+  // 人物志正文清洗：去掉 === METADATA === 头块，只保留正文；去掉 markdown 星号
+  function cleanBiography(raw) {
+    let t = String(raw || "");
+    const cut = t.indexOf("=== CONTENT ===");
+    if (cut >= 0) t = t.slice(cut + "=== CONTENT ===".length);
+    else t = t.replace(/^=== METADATA ===[\s\S]*?(?=\【|$)/, "");
+    return t.replace(/\*\*/g, "").trim();
+  }
+
   function fullTextFor(v) {
-    if (v === "preface") {
-      return "我们为何需要蛇光辉。你生活在公元二〇二六年，你拥有的选择，比历史上任何一代人都多。你想更快乐，于是有算法替你挑好每一秒的消遣；你想更健康，于是有芯片与药物许诺祛病与长生。可是，你有没有在某个瞬间问过自己：这些满足，是你真正想要的，还是被精确计算出来、刚好能让你停下追问的？从奴隶主义到封建主义，从资本主义到共产主义，一切主义都在回答同一个问题：人与人之间，该如何分配物质。而佘辉主义提出更彻底的剩余时间理论与佘有制。此刻正值泛佘历一百二十五年，一切历史皆是人佘斗争的历史。请做好准备：守住人性，或彻底归顺于不出头的佘。";
+    if (v === "preface") return PREFACE;
+    if (currentColumn === "biographies") {
+      const raw = (window.BIOGRAPHIES || {})[v];
+      return raw ? cleanBiography(raw) : "";
     }
-    // v 为典籍真实 id（如 '01'）；兼容旧的纯数字索引
+    // 典籍：优先从内置数组取正文（data 内联在 js，离线可用）
     const list = window.SHEFAISM_SCRIPTURES || [];
     let s = list.find(x => String(x.id) === String(v));
     if (!s && /^\d+$/.test(String(v))) s = list[parseInt(v, 10)] || null;
-    if (!s) return "";
-    return s.content || s.body || s.text || "";
+    return s ? (s.content || s.body || s.text || "") : "";
   }
 
   function fmtTime(sec) {
@@ -234,22 +286,38 @@ window.ShefaTTS = (function () {
     const a = document.getElementById("tts-download");
     if (!a) return;
     if (currentId && currentId !== "preface") {
-      a.href = MP3_BASE + currentId + ".mp3";
-      a.style.display = "inline-flex";
-    } else {
-      a.href = "#"; a.style.display = "none";
+      const item = itemByKey(currentColumn, currentId);
+      if (item && item.url) { a.href = item.url; a.style.display = "inline-flex"; return; }
     }
+    a.href = "#"; a.style.display = "none";
+  }
+
+  // 生成当前栏目的下拉选项
+  function optionsHTML() {
+    const items = columnItems(currentColumn);
+    if (!items.length) return '<option value="">（清单未加载，暂无条目）</option>';
+    let html = "";
+    if (currentColumn === "scriptures") html += '<option value="preface">《序 · 我们为何需要蛇光辉》</option>';
+    items.forEach(it => { html += '<option value="' + esc(String(it.key)) + '">' + esc(it.title) + '</option>'; });
+    return html;
+  }
+
+  function columnName() {
+    const c = manifest && manifest.columns && manifest.columns[currentColumn];
+    return (c && c.name) || (currentColumn === "biographies" ? "官方人物志" : "佘辉典籍");
   }
 
   // ---- 面板 ---------------------------------------------------------------
   function openPanel() {
-    const scr = window.SHEFAISM_SCRIPTURES || [];
-    const options = scr.map((s, i) => '<option value="' + esc(String(s.id != null ? s.id : i)) + '">' + esc((s.title || s.name || ("典籍 " + (i + 1)))) + '</option>').join("");
     const body =
       '<div class="tts-panel">'
+      + '<div class="tts-row"><label>栏目：</label>'
+      + '<div class="tts-col-tabs">'
+      + '<button id="tts-tab-s" class="' + (currentColumn === "scriptures" ? "on" : "") + '" onclick="ShefaTTS.switchColumn(\'scriptures\')">📜 佘辉典籍</button>'
+      + '<button id="tts-tab-b" class="' + (currentColumn === "biographies" ? "on" : "") + '" onclick="ShefaTTS.switchColumn(\'biographies\')">🏛️ 官方人物志</button>'
+      + '</div></div>'
       + '<div class="tts-row"><label>选择篇章：</label>'
-      + '<select id="tts-select" class="tts-select" onchange="ShefaTTS.loadSelected()">'
-      + '<option value="preface">《序 · 我们为何需要蛇光辉》</option>' + options + '</select></div>'
+      + '<select id="tts-select" class="tts-select" onchange="ShefaTTS.loadSelected()">' + optionsHTML() + '</select></div>'
 
       + '<div class="tts-section-title">本机音色库 <span>（点「试听」挑选，选中后自动记住）</span></div>'
       + '<div id="tts-voice-list" class="tts-voice-list"></div>'
@@ -286,9 +354,17 @@ window.ShefaTTS = (function () {
       + '</div>'
       + '<div style="text-align:right;margin-top:14px"><button class="btn" onclick="ShefaTTS.stop();ShefaApp.closeModal()">关闭</button></div>';
 
-    if (window.ShefaApp) window.ShefaApp.showModal("🔊 佘辉典籍 · 语音朗读", body);
+    if (window.ShefaApp) window.ShefaApp.showModal("🔊 典籍与人物志 · 语音朗读", body);
 
-    // 载入默认篇章
+    // 异步加载清单后重建下拉；加载期间先用内置降级
+    loadManifest(function (ok) {
+      if (!ok) fallbackManifest();
+      const sel = document.getElementById("tts-select");
+      if (sel) sel.innerHTML = optionsHTML();
+      loadSelected();
+    });
+    // 先用内置典籍数据立即填充，避免等待时空白
+    if (!manifest) { const sel = document.getElementById("tts-select"); if (sel) sel.innerHTML = optionsHTML(); }
     loadSelected();
     refreshVoiceList();
     updateUI();
@@ -298,6 +374,19 @@ window.ShefaTTS = (function () {
       const onvc = function () { refreshVoiceList(); window.speechSynthesis.onvoiceschanged = null; };
       window.speechSynthesis.onvoiceschanged = onvc;
     }
+  }
+
+  // 切换栏目：重建下拉、切到该栏目第一篇
+  function switchColumn(col) {
+    if (col !== "scriptures" && col !== "biographies") return;
+    stopCore();
+    currentColumn = col;
+    const ts = document.getElementById("tts-tab-s"), tb = document.getElementById("tts-tab-b");
+    if (ts) ts.className = col === "scriptures" ? "on" : "";
+    if (tb) tb.className = col === "biographies" ? "on" : "";
+    const sel = document.getElementById("tts-select");
+    if (sel) sel.innerHTML = optionsHTML();
+    loadSelected();
   }
 
   function loadSelected() {
@@ -348,7 +437,8 @@ window.ShefaTTS = (function () {
   return {
     available, voices, speak, stop, pause, togglePlay, next, prev,
     seekRatio, setRate, setVoice, chooseVoice, previewVoice, refreshVoiceList,
-    loadSelected, openPanel, playSelected,
+    loadSelected, openPanel, playSelected, switchColumn, loadManifest,
+    getColumn: () => currentColumn,
     getVoice: () => voiceURI,
     isPlaying: () => playing
   };
