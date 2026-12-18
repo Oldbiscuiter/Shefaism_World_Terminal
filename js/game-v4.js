@@ -178,6 +178,41 @@ window.GameV4 = (function () {
   }
   // 5.68 佘方玩家行动转化量：加成开启时 ×1.4（仅玩家执掌佘阵营时用）
   function sheAmt(n) { return state.sheBoostOn ? Math.round(n * CFG.sheBoost.actionMult) : n; }
+
+  // 5.69 战役收割：直接从敌方阵营抽人——显性70% + 隐性30%，全部转入本方隐性池
+  // amount>0 收割敌方（本方得人）；amount<0 反被收割（本方隐性池失血给敌方）
+  // 返回 { moved, fromOpen, fromHidden }（绝对人数，供日志显示）
+  function harvest(amount) {
+    const isShe = state.side === "she";
+    const foeOpen = isShe ? "H1" : "S1";   // 敌方显性
+    const foeHidden = isShe ? "H2" : "S2"; // 敌方隐性
+    const ownHidden = isShe ? "S2" : "H2"; // 本方隐性（全部转入这里）
+    let moved = 0, fromOpen = 0, fromHidden = 0;
+    if (amount >= 0) {
+      const wantOpen = amount * 0.70, wantHidden = amount * 0.30;
+      const a = step(foeOpen, ownHidden, wantOpen); fromOpen = a;
+      let b = step(foeHidden, ownHidden, wantHidden); fromHidden = b;
+      // 显性不足时从隐性补足，保证收割量足额
+      if (a < wantOpen - 1) { const extra = step(foeHidden, ownHidden, wantOpen - a); fromHidden += extra; b += extra; }
+      moved = fromOpen + fromHidden;
+    } else {
+      // 负收割：本方隐性池按 70/30 被敌方抽走（简化：全部从本方隐性出）
+      moved = step(ownHidden, foeHidden, Math.abs(amount));
+    }
+    return { moved, fromOpen, fromHidden };
+  }
+
+  // 5.69 战绩→基础收割量（人）：大捷400-929万 / 中胜100-399万 / 胶着-99~99万 / 小败-100~-399万 / 大败-400~-929万
+  const HARVEST_BASE = {
+    "大捷": () => 4000000 + Math.floor(Math.random() * 5290001),
+    "中胜": () => 1000000 + Math.floor(Math.random() * 2990001),
+    "胶着": () => -990000 + Math.floor(Math.random() * 1980001),
+    "小败": () => -3990000 + Math.floor(Math.random() * 2990001),
+    "大败": () => -9290000 + Math.floor(Math.random() * 5290001)
+  };
+  // 系数 ×(0.5 + 战役序号×0.08)；结算时 battleNo 已 +=1，即第 N 战取值
+  function harvestFactor() { return 0.5 + state.battleNo * 0.08; }
+
   function casualty(n) {
     const extra = state.C < CFG.chaosThreshold ? 1.5 : 1;
     const d = Math.min(n * extra, CFG.maxCasualties - state.D);
@@ -313,7 +348,8 @@ window.GameV4 = (function () {
       { id: "martial", name: "丰志铭战时戒严令", desc: "强拉 H1，但大批 H2 跨格踹入 S2", cost: 2, avail: () => state.battleNo >= 4, run() { const n = step("H2", "H1", 3000000); step("H2", "S2", 5000000); log(`戒严令：${(n/10000).toFixed(0)}万归位，但5000万H2被踹入隐性佘性。`, true); } },
       { id: "gamble", name: "歪歪猪伪装渗透（赌博）", desc: "押注H1的10%-40%，赢抢回S1，输全额赔并减员", cost: 2, avail: () => state.battleNo >= 7, run() { const stake = Math.floor(state.H1 * (0.1 + Math.random() * 0.3)); if (Math.random() < 0.5) { step("S1", "H1", stake); log(`渗透成功：抢回 ${(stake/10000).toFixed(0)}万！`, true); } else { step("H1", "S1", stake); const d = casualty(stake * 0.2); log(`渗透失败：折损 ${(stake/10000).toFixed(0)}万并减员 ${(d/10000).toFixed(0)}万。`, true); } } },
       { id: "counteroffensive", name: "「余字」全境决死总反攻", desc: "出车后专属：累计反推≤45%，H1占比封顶60%", cost: 3, avail: () => state.sheOut, run() { const cap = alive() * 0.60; const room = Math.max(0, cap - state.H1); const n = Math.min(room, alive() * 0.12); step("S1", "H1", n); step("S2", "H1", n * 0.5); log(`余字总反攻：${((n+n*0.5)/10000).toFixed(0)}万归位（H1封顶60%）。`, true); } },
-      { id: "audit", name: "忠诚度审计（揭穿芯片迷雾）", desc: "即时揭穿虚假报表，看到真实底牌", cost: 1, run() { state.chipFogCleared = true; state.fogRate = 0; log("【读心审计】800万「显性人类」秘密转移资产，200万早转隐性佘性——虚高水分被戳穿！", true); } }
+      { id: "audit", name: "忠诚度审计（揭穿芯片迷雾）", desc: "即时揭穿虚假报表，看到真实底牌", cost: 1, run() { state.chipFogCleared = true; state.fogRate = 0; log("【读心审计】800万「显性人类」秘密转移资产，200万早转隐性佘性——虚高水分被戳穿！", true); } },
+      { id: "directGrab", name: "【减员满】强攻显性佘性", desc: "减员达6000万上限时的保底：直接从S1抢200万转入H2", cost: 2, avail: () => state.D >= CFG.maxCasualties, run() { const n = step("S1", "H2", 2000000); log(`【强攻】越过减员上限，直接从显性佘性强抢 ${(n/10000).toFixed(0)}万转入隐性人性！`, true); } }
     ] : [
       { id: "zong_defense", name: "Zong She · 24小时工作制辩护", desc: "激活Zong She Buff：C→S2→S1", cost: 1, run() { state.zongBuff = true; const n = pullShe(2400000, 1.2); log(`Zong She 辩护：${(n/10000).toFixed(0)}万被感化皈依。`, true); } },
       { id: "ai_chip", name: "芯片底层 AI 佘化", desc: "污染 H2→C→S2，加大芯片迷雾", cost: 1, run() { step("H2", "C", sheAmt(2000000)); step("C", "S2", sheAmt(1500000)); if (!state.chipFogCleared) state.fogRate = Math.min(0.25, state.fogRate + 0.03); log("芯片底层佘化：迷雾虚报率上升。"); } },
@@ -326,7 +362,8 @@ window.GameV4 = (function () {
       { id: "shedolf", name: "佘头老 1.1亿梦魇威慑", desc: "人类本回合拉拢效率腰斩", cost: 3, run() { state.humanHalved = true; log("佘头老梦魇威慑：人类拉拢效率腰斩！", true); } },
       { id: "trap", name: "【0步陷阱】翻窗而出", desc: "点击即哲学破产判负", cost: 0, trap: true, avail: () => !state.sheOut, run() { endGame(false, "哲学根基崩塌：你沾染了人类的投机与变通，佘辉主义本体论当场破产！"); } },
       { id: "sheyou", name: "全面推行佘有制与佘光计划", desc: "出车后专属：加速推进至124.12.35", cost: 3, avail: () => state.sheOut, run() { const n = pullShe(3500000, 1.3); log(`佘有制全面推行：${(n/10000).toFixed(0)}万归佘。`, true); } },
-      { id: "tower_radiation", name: "百万米思想塔辐射", desc: "佘帅专属：耗GDP20，大范围 C→S2→S1", cost: 2, avail: () => state.sheBoostOn, run() { state.gdp = Math.max(0, state.gdp - 20); const n = step("C", "S2", sheAmt(4000000)); const m = step("S2", "S1", sheAmt(2000000)); log(`思想塔辐射：${((n+m)/10000).toFixed(0)}万归佘（GDP-20）。`, true); } }
+      { id: "tower_radiation", name: "百万米思想塔辐射", desc: "佘帅专属：耗GDP20，大范围 C→S2→S1", cost: 2, avail: () => state.sheBoostOn, run() { state.gdp = Math.max(0, state.gdp - 20); const n = step("C", "S2", sheAmt(4000000)); const m = step("S2", "S1", sheAmt(2000000)); log(`思想塔辐射：${((n+m)/10000).toFixed(0)}万归佘（GDP-20）。`, true); } },
+      { id: "directGrab", name: "【减员满】强攻显性人性", desc: "减员达6000万上限时的保底：直接从H1抢200万转入S2", cost: 2, avail: () => state.D >= CFG.maxCasualties, run() { const n = step("H1", "S2", 2000000); log(`【强攻】越过减员上限，直接从显性人性强抢 ${(n/10000).toFixed(0)}万转入隐性佘性！`, true); } }
     ];
     return pool.filter(a => !a.avail || a.avail());
   }
@@ -335,7 +372,7 @@ window.GameV4 = (function () {
   const BLOOD_CD = {
     persuade: 1, infiltrate: 2, gamble: 2, counteroffensive: 1,
     zong_defense: 1, ai_chip: 1, language: 1, kaifu: 2,
-    mindread: 2, kimpin: 2, sheyou: 1, tower_radiation: 2
+    mindread: 2, kimpin: 2, sheyou: 1, tower_radiation: 2, directGrab: 2
   };
   function cdLeft(id) { return (state && state.actionCd && state.actionCd[id]) || 0; }
 
@@ -539,24 +576,24 @@ window.GameV4 = (function () {
       score += opt ? opt.w : 3; // 超时或异常按最不利计
     });
     state.lastBattleScore = score;
-    const outcome = score <= 4 ? "大捷" : score <= 9 ? "中胜" : score <= 14 ? "小胜" : "惨败"; // 均为「玩家本方」视角
+    // 5.69 五档战绩（score 0-15，越小越有利本方）
+    const outcome = score <= 3 ? "大捷" : score <= 6 ? "中胜" : score <= 9 ? "胶着" : score <= 12 ? "小败" : "大败";
     state.battleNo += 1;
     state.holdingBattle = null;
     state.briefing = false;
     if (window.ShefaAudio) ShefaAudio.battleMode && ShefaAudio.battleMode(false);
 
-    // 战役结果作用于人口池
-    if (state.side === "human") {
-      if (outcome === "大捷") { const n = pullHuman(6000000, 1); log(`【${outcome}】${bt.theme}：人类夺回 ${(n/10000).toFixed(0)}万！`, true); }
-      else if (outcome === "中胜") { const n = pullHuman(3500000, 1); log(`【${outcome}】拉拢 ${(n/10000).toFixed(0)}万。`, true); }
-      else if (outcome === "小胜") { const n = pullHuman(1500000, 1); log(`【${outcome}】止损，拉拢 ${(n/10000).toFixed(0)}万。`); }
-      else { const d = casualty(4000000); log(`【惨败】${bt.theme}：减员 ${(d/10000).toFixed(0)}万！`, true); }
+    // 5.69 战役收割：直接从敌方显性(70%)+隐性(30%)抽人，全部转入本方隐性
+    const base = HARVEST_BASE[outcome]();
+    const amount = Math.round(base * harvestFactor());
+    const sideName = state.side === "she" ? "佘方" : "人类";
+    const hr = harvest(amount);
+    if (amount > 0) {
+      log(`【${sideName}${outcome}】${bt.theme}：收割敌方 ${(hr.moved/10000).toFixed(0)}万（显性 ${(hr.fromOpen/10000).toFixed(0)}万 + 隐性 ${(hr.fromHidden/10000).toFixed(0)}万），全部转入本方隐性。`, true);
+    } else if (amount < 0) {
+      log(`【${sideName}${outcome}】${bt.theme}：本方隐性被反收割 ${(hr.moved/10000).toFixed(0)}万！`, true);
     } else {
-      // 5.68 修正：权重已按佘方立场，score 低=佘方大捷，应当收割（原先反向，导致选佘越答对越吃亏）
-      if (outcome === "大捷") { const n = pullShe(6000000, 1); log(`【佘方大捷】${bt.theme}：收割 ${(n/10000).toFixed(0)}万！`, true); }
-      else if (outcome === "中胜") { const n = pullShe(3500000, 1); log(`【佘方中胜】收割 ${(n/10000).toFixed(0)}万。`, true); }
-      else if (outcome === "小胜") { const n = pullShe(1500000, 1); log(`【佘方小胜】收割 ${(n/10000).toFixed(0)}万。`); }
-      else { const d = casualty(2000000); log(`【佘方受挫】减员 ${(d/10000).toFixed(0)}万。`, true); }
+      log(`【${sideName}${outcome}】${bt.theme}：双方胶着，人口无实质变化。`);
     }
 
     // 英雄陨落 → 遗物
