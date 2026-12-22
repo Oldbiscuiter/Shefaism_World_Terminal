@@ -2181,3 +2181,26 @@ body.she-flash::before { content: ""; position: fixed; inset: 0; z-index: 999; b
 
 /* 5.68 人佘大决战 · 佘阵营难度选择 */
 .v4-diff-btn.on { background: var(--green-bright); color: #041209; font-weight: bold; border-color: var(--green-bright); }
+
+/* 5.70 世界观全景图谱 */
+.wm-head { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap; padding:4px 0 14px; border-bottom:1px dashed var(--green-border); }
+.wm-title { font-size:18px; color:var(--green-bright); font-weight:bold; letter-spacing:1px; }
+.wm-sub { font-size:11.5px; color:var(--ink-muted); margin-top:6px; line-height:1.7; }
+.wm-tabs { display:flex; gap:6px; flex-wrap:wrap; margin:14px 0 10px; }
+.wm-tab { padding:6px 12px; border:1px solid var(--green-border); background:transparent; color:var(--ink-muted); border-radius:16px; cursor:pointer; font-size:12px; }
+.wm-tab:hover { color:var(--green-bright); border-color:var(--green-bright); }
+.wm-tab.on { background:var(--green-bright); color:#041209; font-weight:bold; }
+.wm-tab small { opacity:.75; margin-left:3px; }
+.wm-group-desc { font-size:12.5px; color:var(--green-bright); margin:6px 0 14px; padding:7px 10px; background:rgba(0,0,0,.3); border-left:3px solid var(--green-bright); }
+.wm-list { display:flex; flex-direction:column; gap:16px; }
+.wm-card { border:1px solid var(--green-border); border-radius:6px; background:#041209; padding:10px; cursor:zoom-in; transition:border-color .15s; }
+.wm-card:hover { border-color:var(--green-bright); }
+.wm-card-head { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--green-bright); font-weight:bold; padding:2px 2px 8px; }
+.wm-zoom { font-size:11px; color:var(--ink-muted); font-weight:normal; }
+.wm-svg svg { border-radius:4px; }
+.wm-src { font-size:10.5px; color:var(--ink-muted); padding:7px 2px 1px; }
+.wm-note { margin-top:16px; padding:10px 12px; background:var(--bg-panel-2); border-left:3px solid var(--green-border); font-size:11.5px; color:var(--ink-muted); line-height:1.8; }
+.wm-overlay { position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,.86); display:flex; align-items:center; justify-content:center; padding:20px; }
+.wm-modal { background:#061b0f; border:2px solid var(--green-bright); border-radius:8px; width:min(1000px,96vw); max-height:94vh; overflow-y:auto; padding:14px 18px; box-shadow:0 0 40px rgba(0,0,0,.9); }
+.wm-modal-head { display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:15px; color:var(--green-bright); font-weight:bold; padding-bottom:10px; border-bottom:1px solid var(--green-border); margin-bottom:12px; }
+.wm-modal-body svg { border-radius:4px; }

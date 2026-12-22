@@ -977,6 +977,7 @@ ${p.doctrine}
             <button onclick="ShefaApp.switchTab('tower');ShefaApp.towerSection('map')">🗺️ 《光辉国国土地图》16 分区 <span>→</span></button>
             <button onclick="ShefaApp.switchTab('tower');ShefaApp.towerSection('tower')">🏛️ 《佘辉主义官方人物志》 <span>→</span></button>
             <button onclick="ShefaTTS.openPanel()">🔊 典籍与人物志朗读（音色库·可下载MP3） <span>→</span></button>
+            <button onclick="ShefaApp.towerSection('maps')">📊 世界观全景图谱（24张官方核定） <span>→</span></button>
           </div>
         </div>
       </div>
@@ -1596,10 +1597,11 @@ ${a.significance}
       renderTower();
       return;
     }
-    // gallery/map/scriptures/history/si_official 作为大楼子栏目打开
+    // gallery/map/scriptures/history/si_official/maps 作为大楼子栏目打开
     switchTab(sec);
     markSubnav("tower-subnav", sec);
     if (sec === "si_official") renderSIOfficial();
+    if (sec === "maps" && window.WorldviewMaps) WorldviewMaps.render();
   }
 
   // 人类软流层据点：绝密卷宗 / 人类英雄传记 / 编纂者名录

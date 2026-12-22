@@ -34,7 +34,7 @@
       <div class="brand-title">
         <h1>
           光辉国 · 佘辉主义中央终端
-          <span class="version-badge">Shefaism 5.69 · Great War</span>
+          <span class="version-badge">Shefaism 5.70 · Great War</span>
         </h1>
       </div>
 
@@ -117,8 +117,18 @@
         <button class="subnav-tab" onclick="ShefaApp.towerSection('scriptures')">佘辉典籍</button>
         <button class="subnav-tab" onclick="ShefaApp.towerSection('history')">历史资料库</button>
         <button class="subnav-tab" onclick="ShefaApp.towerSection('si_official')">理学冬反动集团</button>
+        <button class="subnav-tab" onclick="ShefaApp.towerSection('maps')">📊 世界观图谱</button>
       </div>
       <div id="tower-container"></div>
+    </main>
+
+    <!-- 档案大楼子栏目：世界观全景图谱（24张内联SVG，公开官方口径） -->
+    <main id="panel-maps" class="tab-panel">
+      <div class="subnav-bar">
+        <button class="subnav-tab" onclick="ShefaApp.towerSection('tower')">← 返回佘辉主义档案大楼</button>
+        <button class="subnav-tab active" onclick="ShefaApp.towerSection('maps')">📊 世界观图谱</button>
+      </div>
+      <div class="card"><div id="maps-container"></div></div>
     </main>
 
     <!-- 奋斗史/地图/典籍/历史 作为大楼子栏目（原面板保留，顶部注入返回条） -->
@@ -269,6 +279,7 @@
   <script src="js/glyph-erosion.js"></script>
   <script src="js/game-v2.js"></script>
   <script src="js/game-v3.js"></script>
+  <script src="js/worldview_maps.js"></script>
   <script src="js/app.js"></script>
   <script src="js/zh-toggle.js"></script>
 </body>
