@@ -971,7 +971,7 @@ ${p.doctrine}
         <div class="card home-section">
           <div class="card-title"><span>📖 佘辉主义精华档案</span></div>
           <div class="home-archive-list">
-            <button onclick="ShefaApp.switchTab('tower');ShefaApp.towerSection('scriptures')">📜 《佘辉典籍》33 篇全本 <span>→</span></button>
+            <button onclick="ShefaApp.switchTab('tower');ShefaApp.towerSection('scriptures')">📜 《佘辉典籍》35 篇全本 <span>→</span></button>
             <button onclick="ShefaApp.switchTab('tower');ShefaApp.towerSection('history')">🕰️ 《光辉国历史资料库·编年史》 <span>→</span></button>
             <button onclick="ShefaApp.switchTab('tower');ShefaApp.towerSection('gallery')">🖼️ 《佘辉主义奋斗史》20 幅木刻 <span>→</span></button>
             <button onclick="ShefaApp.switchTab('tower');ShefaApp.towerSection('map')">🗺️ 《光辉国国土地图》16 分区 <span>→</span></button>
@@ -1321,7 +1321,7 @@ ${a.significance}
     renderMap();
   }
 
-  // 渲染 30 篇、80,718 字完整《佘辉典籍》
+  // 渲染《佘辉典籍》全本（数据驱动）
   function renderScriptures() {
     const list = window.SHEFAISM_SCRIPTURES || [];
     const listEl = document.getElementById("scripture-list");

@@ -310,7 +310,7 @@ window.WorldviewMaps = (function () {
   `);
 
   // ---------------- G 组：档案与游戏系统 ----------------
-  const G1 = () => frame2("《佘辉典籍》33 篇 · 21 类目体系", "G1", `
+  const G1 = () => frame2("《佘辉典籍》35 篇 · 22 类目体系", "G1", `
     ${txt(24, 82, "核心教义与法理", 13, C.bright)}
     ${["核心总纲","核心法理","政治经济学","圣典赞美","宪政纲领","律法细则","终极圣谕"].map((s,i)=>
       box(24+i*122, 96, 114, 46, s, "", C.green, C.border)).join("")}
@@ -320,8 +320,10 @@ window.WorldviewMaps = (function () {
     ${txt(24, 274, "肃反、批判与查封", 13, C.red)}
     ${["路线大批判","典型批判案","境外肃反","圣迹考证","历法公报","机密研判（已查封）"].map((s,i)=>
       box(24+i*140, 288, 132, 46, s, "", "#1a0b0b", i===5?C.red:C.border)).join("")}
-    ${box(24, 358, 832, 44, "全文数据", "data/scriptures.json（33篇全本）· js/scriptures.js 内联 · 语音朗读支持全文高亮 + MP3 下载", C.dark, C.border)}
-    ${txt(24, 428, "来源：data/scriptures.json · docs/shefaism_scriptures.md", 11, C.muted)}
+    ${txt(24, 362, "人性本体论", 13, C.bright)}
+    ${box(140, 340, 220, 36, "人性本体论 · 第34/35期", "", C.green, C.border)}
+    ${box(24, 382, 832, 44, "全文数据", "data/scriptures.json（35篇全本）· js/scriptures.js 内联 · 语音朗读支持全文高亮 + MP3 下载", C.dark, C.border)}
+    ${txt(24, 452, "来源：data/scriptures.json · docs/shefaism_scriptures.md", 11, C.muted)}
   `);
 
   const G2 = () => frame2("终端游戏系统拓扑图", "G2", `
@@ -400,8 +402,8 @@ window.WorldviewMaps = (function () {
       ["F2","HV 人类30篇 · 软流层索引","06_软流层_人类视角传记",F2],
       ["F3","60篇双视角总索引 · 姓名硬约束","双视角传记库_60篇总索引.md",F3]
     ]},
-    { id: "G", name: "档案与系统", desc: "典籍33篇、游戏拓扑、编纂者制度", items: [
-      ["G1","《佘辉典籍》33篇21类目体系","data/scriptures.json",G1],
+    { id: "G", name: "档案与系统", desc: "典籍35篇、游戏拓扑、编纂者制度", items: [
+      ["G1","《佘辉典籍》35篇22类目体系","data/scriptures.json",G1],
       ["G2","终端游戏系统拓扑图","index.html · js/",G2],
       ["G3","无名著述制度 · 编纂者60人","00_编纂者名录_60人.json",G3]
     ]},

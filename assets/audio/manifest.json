@@ -4,7 +4,7 @@
   "columns": {
     "scriptures": {
       "name": "佘辉典籍",
-      "count": 33,
+      "count": 35,
       "items": [
         {
           "key": "01",
@@ -236,6 +236,20 @@
           "file": "scriptures-audio/33.mp3",
           "tag": "scriptures-audio",
           "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/33.mp3"
+        },
+        {
+          "key": "34",
+          "title": "佘辉主义论人之「性」——论男拳和女拳",
+          "file": "scriptures-audio/34.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/34.mp3"
+        },
+        {
+          "key": "35",
+          "title": "佘辉主义论人之「性」——批判旧社会男女平权思想",
+          "file": "scriptures-audio/35.mp3",
+          "tag": "scriptures-audio",
+          "url": "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/35.mp3"
         }
       ]
     },

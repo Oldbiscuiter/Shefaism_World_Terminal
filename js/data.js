@@ -414,7 +414,7 @@ window.SHEFAISM_DATA = {
     { id: "zoneL", zone: "Zone L", name: "第三超级工厂", en: "Super Factory No.3", alt: "100,000 米", she: "97.80%", desc: "十万米高能地热转换、标准无味营养膏合成与「佘光计划」全球宣教分塔预制件核心基地。" },
     { id: "zoneM", zone: "Zone M", name: "佘心堂中央大楼（含按佘分配国会）", en: "She Sam Tong HQ & Congress", alt: "100,000 米", she: "99.99%", desc: "环形十万米最高非人中枢，内设按佘分配国会（蛇党、光党、辉党三党皆由蛇光辉兼任首脑，39秒全票通过）与佘心堂五席常委秘密全会大厅。" },
     { id: "zoneN", zone: "Zone N", name: "佘辉主义佘民广场大楼", en: "She-Citizen Plaza Building", alt: "50,000 米", she: "95.00%", desc: "依阶梯巨构向上延伸五万米的集会与阅兵广场大楼，数十万蓝绿条纹身影在此齐声诵读三十九字第一赞美语与三千九百二十七字第二赞美语。" },
-    { id: "zoneO", zone: "Zone O", name: "佘辉主义档案大楼", en: "Shefaism Central Archives", alt: "100,000 米", she: "99.20%", desc: "十万米高重装甲文献堡垒，封存《佘辉典籍》33篇全本、泛佘历裁定公报与全境公民纯度履历（地下最深夹层却暗藏通往软流层绝密档案室的隐秘线路）。" },
+    { id: "zoneO", zone: "Zone O", name: "佘辉主义档案大楼", en: "Shefaism Central Archives", alt: "100,000 米", she: "99.20%", desc: "十万米高重装甲文献堡垒，封存《佘辉典籍》35篇全本、泛佘历裁定公报与全境公民纯度履历（地下最深夹层却暗藏通往软流层绝密档案室的隐秘线路）。" },
     { id: "zoneP", zone: "Zone P", name: "千万叠罗汉巨型宿舍", en: "Ten-Million Stacked Bunk Megadorm", alt: "100,000 米", she: "84.60%", desc: "五座并行耸入十万米高空的立体铁架矩阵，千万张上下床人贴人、背贴背。底层47℃闷热窒息，顶层零下40℃冰霜严寒，被总署定性为免费感官磨平校准福利。" },
     { id: "zoneQ", zone: "Zone Q", name: "佘光大酒楼旧址（玛格明旧巢）", en: "Former She-Light Restaurant", alt: "100,000 米", she: "89.10%", desc: "第二国际时期原饭堂负责人玛格明（Makomin）摇身一变为Manager、每日倾倒亿万吨珍馐的耻辱地标；现已改建为十万米无味营养膏自动分发枢纽。" }
   ],
