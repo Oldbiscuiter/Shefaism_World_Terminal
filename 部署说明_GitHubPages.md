@@ -59,11 +59,12 @@ https://oldbiscuiter.github.io/Shefaism_World_Terminal/
     "biographies": { "name":"官方人物志", "items":[ {key,title,file,tag,url}, ... ] }
 } }
 ```
-- **新增一篇**：① 生成 MP3 放到对应目录；② 上传到对应 Releases tag（`url` 即下载地址）；③ 在 manifest 对应栏目 `items` 加一行。网页下拉与下载按钮自动出现，无需改 JS。
-- **更新某篇音频**：重新生成该篇 MP3，传到同 tag 覆盖同名附件（`url` 不变），manifest 无需改动。
+- **音频发布路径**：MP3 直接放在 `assets/audio/scriptures/` 或 `assets/audio/biographies/` 随 Pages 仓库同源发布。原因：GitHub Releases 附件会静默删掉中文字符，且下载响应缺少 CORS 头，无法保留中文标题文件名；同源 + `download` 属性才能在线上/离线都保存为完整中文名。
+- **新增一篇**：① 生成 MP3（音色 YunxiNeural、语速 -8%，两遍 loudnorm 到 -16 LUFS / -1 dBTP + alimiter 限幅，写 ID3 标题/专辑/演唱者），按 `序号_标题.mp3` 命名放到对应目录；② 在 manifest 对应栏目 `items` 加一行，`file` 与 `url` 均填 `assets/audio/<栏目>/<序号_标题.mp3>`。网页下拉、本地/线上下载按钮自动识别文件名，无需改 JS。
+- **更新某篇音频**：重新生成该篇 MP3，覆盖同名文件并推送即可，中文文件名不变时 manifest 无需改动。
 - **人物志注意**：正文取自 `js/biographies.js` 的 `window.BIOGRAPHIES`，播放器自动去掉 `=== METADATA ===` 头块。新增人物志时也要在该对象里加正文，并把标题写进 manifest。加密区 `hv` 视角不属于官方人物志，不要加入。
-- **降级**：清单加载失败时，播放器自动回退到内置 33 篇典籍，不会白屏。
-- 重新生成音频需 edge-tts；重新上传走对应 Releases tag。上传脚本内可能含临时 token，用完请吊销。
+- **降级**：清单加载失败时，播放器自动回退到内置典籍数组，不会白屏。
+- 重新生成音频需 edge-tts，响度归一化需 ffmpeg；音频随仓库推送即可，不再依赖 Releases 附件，也不需要额外上传凭证。
 
 ## 六、提醒
 

@@ -95,11 +95,14 @@ window.ShefaTTS = (function () {
   // 内置降级清单（清单加载失败时仍可用典籍）
   function fallbackManifest() {
     const scr = window.SHEFAISM_SCRIPTURES || [];
-    const items = scr.map(s => ({
-      key: String(s.id), title: s.title || s.name || ("典籍 " + s.id),
-      file: "scriptures-audio/" + s.id + ".mp3",
-      url: "https://github.com/Oldbiscuiter/Shefaism_World_Terminal/releases/download/scriptures-audio/" + s.id + ".mp3"
-    }));
+    const items = scr.map(s => {
+      const fname = s.id + "_" + (s.title || ("典籍 " + s.id)) + ".mp3";
+      const rel = "assets/audio/scriptures/" + fname;
+      return {
+        key: String(s.id), title: s.title || s.name || ("典籍 " + s.id),
+        file: rel, url: rel
+      };
+    });
     manifest = { version: 0, columns: { scriptures: { name: "佘辉典籍", items }, biographies: { name: "官方人物志", items: [] } } };
   }
 
@@ -282,26 +285,22 @@ window.ShefaTTS = (function () {
     return sentences.map((s, i) => '<span class="tts-sent" data-i="' + i + '">' + esc(s) + '</span>').join("");
   }
 
-  // 本地预览 / 离线双击：下载指向本机音频文件；线上才用 Releases 地址
-  function isLocalEnv() {
-    if (typeof location === "undefined" || !location) return false;
-    const h = location.hostname || "", p = location.protocol || "";
-    return p === "file:" || h === "localhost" || h === "127.0.0.1";
-  }
-
+  // 音频与页面同源发布（含中文标题文件名）：download 属性在线上/离线均生效，
+  // 保存到本地即为「序号_标题.mp3」，不再只显示数字编号。
   function refreshDownload() {
     const a = document.getElementById("tts-download");
     if (!a) return;
-    if (currentId && currentId !== "preface") {
-      if (isLocalEnv()) {
-        const dir = currentColumn === "biographies" ? "assets/audio/biographies/" : "assets/audio/scriptures/";
-        a.href = dir + currentId + ".mp3";
-        a.style.display = "inline-flex";
-        return;
-      }
-      const item = itemByKey(currentColumn, currentId);
-      if (item && item.url) { a.href = item.url; a.style.display = "inline-flex"; return; }
+    const item = currentId && currentId !== "preface" ? itemByKey(currentColumn, currentId) : null;
+    if (item) {
+      const rel = String(item.file || item.url || (currentId + ".mp3"));
+      const fname = rel.split("/").pop();
+      a.href = encodeURI(rel);
+      a.download = fname;
+      a.removeAttribute("target");
+      a.style.display = "inline-flex";
+      return;
     }
+    a.removeAttribute("download");
     a.href = "#"; a.style.display = "none";
   }
 
